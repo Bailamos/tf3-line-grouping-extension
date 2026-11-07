@@ -1,4 +1,4 @@
-local function getLineGroups(): {integer: {string}}
+local function getLineGroups(): {integer: {integer}}
   local entity = api.engine.system.gameScriptSystem.getEntityForGameScript(
     "bailando_line_overview_extension::/gui/line_groups.gs"
   )
@@ -15,10 +15,10 @@ local function getLineGroups(): {integer: {string}}
     return {}
   end
 
-  local state = component.state as {string: {integer: {string}}}
+  local state = component.state as {string: {integer: {integer}}}
   local lineGroups = state.lineGroups
 
-  return lineGroups
+  return lineGroups or {}
 end
 
 local function getGroups(): {integer}
@@ -36,13 +36,20 @@ local function getGroupById(searchedId: integer): string
   local lineGroups = getLineGroups()
 
   if lineGroups[searchedId] then
-    return table.concat(lineGroups[searchedId], ",")
+    local names: {string} = {}
+    for _, lineId in ipairs(lineGroups[searchedId]) do
+      local name = api.engine.util.getEntityName(lineId)
+      if name then
+        names[#names + 1] = name
+      end
+    end
+    return table.concat(names, ",")
   end
 
   return ""
 end
 
-local function getLinesForGroup(groupId: integer): {string}
+local function getLinesForGroup(groupId: integer): {integer}
   local lineGroups = getLineGroups()
 
   if lineGroups[groupId] then

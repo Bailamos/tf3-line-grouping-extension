@@ -1,8 +1,8 @@
 local record LineGroupRepository
   nextId: integer
-  lineGroups: {integer: {string}}
+  lineGroups: {integer: {integer}}
 
-  addLineToGroup: function(this: LineGroupRepository, lines: {string}): nil
+  addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
 end
 
 function LineGroupRepository:new(): LineGroupRepository
@@ -15,13 +15,13 @@ function LineGroupRepository:new(): LineGroupRepository
   )
 end
 
-function LineGroupRepository:addLineToGroup(lines: {string}): nil
+function LineGroupRepository:addLineToGroup(lines: {integer}): nil
   self.lineGroups[self.nextId] = lines
   self.nextId = self.nextId + 1
 end
 
 local record AddLineToGroupPayload
-  lines: {string}
+  lines: {integer}
   groupName: string
 end
 
@@ -34,13 +34,14 @@ local function getRepository(state: GameScriptState<LineGroupRepository>): LineG
   return repository
 end
 
-local function ensureRepositoryIsInit(state: GameScriptState<LineGroupRepository>): LineGroupRepository
+local function ensureRepositoryIsInit(state: GameScriptState<LineGroupRepository>): nil
   local repository = state:get()
-  if repository.lineGroups == nil then
+  if repository == nil or repository.lineGroups == nil then
     repository = LineGroupRepository:new()
 
     state:set(repository)
   end
+
 end
 
 local script: GameScript<LineGroupRepository> = {

@@ -8,11 +8,10 @@ local CreateLineGroupButton = react.RegisterRecipe(
     local CreateGroupFromSelectedLines = function()
       local state = params.toolParam.lineManagerStateRef:get()
       local selectedLines = state.lineListEntitiesSelected
-      local selectedLinesNames = {}
+      local selectedLineIds = {}
 
       for i, lineEntity in ipairs(selectedLines) do
-        local lineName = api.engine.util.getEntityName(lineEntity.entity)
-        selectedLinesNames[i] = lineName
+        selectedLineIds[i] = lineEntity.entity
       end
 
       api.cmd.sendCommand(
@@ -20,7 +19,7 @@ local CreateLineGroupButton = react.RegisterRecipe(
           "",
           "bailando.lineManagerExtension",
           "bailando.assignLineToGroup",
-          {lines = selectedLinesNames, groupName = "TMP"}
+          {lines = selectedLineIds, groupName = "TMP"}
         )
       )
       -- local toolParam = params.toolParam

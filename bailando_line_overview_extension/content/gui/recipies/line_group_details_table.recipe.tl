@@ -46,9 +46,6 @@ end
 local LineGroupDetailsCell = react.RegisterRecipe(
   "LineGroupDetailsCell",
   function(params: Builtin.TableCellParamT<LineGroupRepository>): TreeNodeId
-    -- local selectedGroupIdState = params.userParam.selectedGroupIdState
-
-    -- debugPrint("SELECTED GROUP FROM line group details cell: " .. selectedGroupIdState:old())
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -56,7 +53,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
           ToggleSelectLineGroupDetails(),
           builtin.TextView(
             {
-              text = "test",
+              text = api.engine.util.getEntityName(params.rowKey) or "",
             }
           ),
         },
@@ -82,12 +79,10 @@ local LineGroupDetailsTable = react.RegisterRecipe(
         return false
       end
 
-      local lineName = api.engine.util.getEntityName(key)
-
       local linesForSelectedGroup = lineGroupsUtil.getLinesForGroup(selectedGroup)
 
-      for _, name in ipairs(linesForSelectedGroup) do
-        if name == lineName then
+      for _, lineId in ipairs(linesForSelectedGroup) do
+        if lineId == key then
           return true
         end
       end
