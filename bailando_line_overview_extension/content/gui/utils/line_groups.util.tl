@@ -42,6 +42,16 @@ local function getGroupById(searchedId: integer): string
   return ""
 end
 
+local function getLinesForGroup(groupId: integer): {string}
+  local lineGroups = getLineGroups()
+
+  if lineGroups[groupId] then
+    return lineGroups[groupId]
+  end
+
+  return {}
+end
+
 local function getGroupNameById(searchedId: integer): string
   local lineGroups = getGroupById(searchedId)
 
@@ -52,4 +62,9 @@ local function getGroupNameById(searchedId: integer): string
   return "Group " .. searchedId .. " (" .. lineGroups .. ")"
 end
 
-return {getGroups = getGroups, getGroupById = getGroupById, getGroupNameById = getGroupNameById}
+return {
+  getGroups = getGroups,
+  getGroupById = getGroupById,
+  getGroupNameById = getGroupNameById,
+  getLinesForGroup = getLinesForGroup,
+}

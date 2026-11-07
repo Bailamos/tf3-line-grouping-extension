@@ -1,5 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
+local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 
 local ToggleSelectLineGroupDetails = react.RegisterRecipe(
   "ToggleSelectLineGroupDetails",
@@ -66,6 +68,33 @@ local LineGroupDetailsCell = react.RegisterRecipe(
 local LineGroupDetailsTable = react.RegisterRecipe(
   "LineGroupDetailsTable",
   function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
+    local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
+      function(): {Engine.Entity}
+        local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
+
+        return allPlayerLines
+      end
+    )
+
+    local selectedGroup = selectedGroupIdState:old()
+    local filterLinesForSelectedGroup = function(key: integer): boolean
+      if selectedGroup == -1 or selectedGroup == nil then
+        return false
+      end
+
+      local lineName = api.engine.util.getEntityName(key)
+
+      local linesForSelectedGroup = lineGroupsUtil.getLinesForGroup(selectedGroup)
+
+      for _, name in ipairs(linesForSelectedGroup) do
+        if name == lineName then
+          return true
+        end
+      end
+
+      return false
+    end
+
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Vertical,
@@ -82,11 +111,11 @@ local LineGroupDetailsTable = react.RegisterRecipe(
                   }
                 ),
               },
-              rowKeys = {1, 2, 3},
+              rowKeys = lineGroupDetailsState:old(),
               scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
-              -- userParams = {selectedGroupIdState = selectedGroupIdState},
+              fnUserFilter = filterLinesForSelectedGroup,
             }
           ),
         },

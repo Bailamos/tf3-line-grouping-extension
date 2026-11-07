@@ -70,17 +70,11 @@ local LineGroupCell = react.RegisterRecipe(
 local LineGroupsTable = react.RegisterRecipe(
   "LineGroupsTable",
   function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
-    local record TableState
-      rowKeys: {integer}
-    end
+    local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
+      function(): {integer}
+        local allPlayerGroups = lineGroupsUtil.getGroups()
 
-    local lineGroupTableState: ReactStateT<TableState> = engine_react_util.useStepState(
-      function(): TableState
-        local rowKeys = lineGroupsUtil.getGroups()
-
-        return {
-          rowKeys = rowKeys,
-        }
+        return allPlayerGroups
       end
     )
 
@@ -100,7 +94,7 @@ local LineGroupsTable = react.RegisterRecipe(
                   }
                 ),
               },
-              rowKeys = lineGroupTableState:old().rowKeys,
+              rowKeys = lineGroupTableState:old(),
               scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
