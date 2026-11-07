@@ -27,8 +27,22 @@ local ManagerContentReplacement = react.RegisterRecipe(
             {
               layout = builtin.BoxLayout(
                 {
+                  id = "line-group-tables-container",
                   orientation = builtin.type.Orientation.Vertical,
                   children = {
+                    builtin.Component(
+                      {
+                        meta = {
+                          styleSheet = styleutil.makeStyle(
+                            {
+                              size = {0, 42},
+                              minSize = {0, 42},
+                              maxSize = {-1, 42},
+                            }
+                          ),
+                        },
+                      }
+                    ),
                     LineGroupTable(selectedGroupId, params.toolParam.lineManagerStateRef),
                     LineGroupDetailsTable(selectedGroupId),
                   },

@@ -38,7 +38,7 @@ function data()
         borderColor = colors.BaseVeryLight,
         padding = { 1, 1, 1, 1 },
         size = { 400, 235 },
-        margin = { 50, 0, 0, 0 },
+        margin = { 0, 0, 0, 0 },
     })
 
     local transparency = api.gui.genericRep.get(
