@@ -9,66 +9,37 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local balanceChartUtil = ug_require("bailando_line_overview_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
 
-local function getProfitSeriesForLineGroup(groupId: integer): {TreeNodeId}
-  if groupId == nil or groupId == -1 then
-    return nil
-  end
-
-  local groupLines = lineGroupsUtil.getLinesForGroup(groupId)
-  local config: ChartConfig = api.type.ChartConfig.new()
-  config.count = 5
-  config.yStepScale = 1.5
-  config.minCount = 1
-
-  local getSeriesState: ReactStateT<BalanceChartData> = engine_react_util.useStepState(
-    function(): BalanceChartData
-      local lineCharts: {ChartResult} = {}
-      for _, lineId in ipairs(groupLines) do
-        local line = entity_util.makeEntityAndRevision(lineId).entity
-        local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
-
-        lineCharts[#lineCharts + 1] = lineAccountChart
-      end
-
-      local lineGroupAccountChart = balanceChartUtil.combineBalanceChartResultsForLines(lineCharts)
-      return lineGroupAccountChart
-    end
-  )
-
-  -- local labels = api.engine.util.chart.getChartLabel(config, math.floor(0), false)
-
-  local accountChart = getSeriesState:old()
-  local profit = accountChart.series[1][2]
-  local profitChart = builtin.Series(
-    {
-      label = "Profit",
-      type = "BAR",
-      color = color_util.toVec4(defaultColors.Positive),
-      lineWidth = 10.0,
-      xValues = {0, 1},
-      yValues = profit,
-    }
-  )
-
-  local costs = accountChart.series[2][2]
-  local costChart = builtin.Series(
-    {
-      label = "Running Costs",
-      type = "BAR",
-      color = color_util.toVec4(defaultColors.Negative),
-      lineWidth = 10.0,
-      xValues = {0, 1},
-      yValues = costs,
-    }
-  )
-
-  return {profitChart, costChart}
-end
-
 local LineGroupStatChart = react.RegisterRecipe(
   "LineGroupStatChart",
   function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
-    local group = selectedGroupIdState:old()
+    local groupId = selectedGroupIdState:old()
+    if groupId == nil or groupId == -1 then
+      return nil
+    end
+
+    local groupLines = lineGroupsUtil.getLinesForGroup(groupId)
+    local config: ChartConfig = api.type.ChartConfig.new()
+    config.count = 5
+    config.yStepScale = 1.5
+    config.minCount = 1
+
+    local lineGroupAccountChartState: ReactStateT<BalanceChartData> = engine_react_util.useStepState(
+      function(): BalanceChartData
+        local lineCharts: {ChartResult} = {}
+        for _, lineId in ipairs(groupLines) do
+          local line = entity_util.makeEntityAndRevision(lineId).entity
+          local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
+
+          lineCharts[#lineCharts + 1] = lineAccountChart
+        end
+
+        local lineGroupAccountChart = balanceChartUtil.combineBalanceChartResultsForLines(lineCharts)
+
+        return lineGroupAccountChart
+      end
+    )
+
+    local lineGroupAccountChart = lineGroupAccountChartState:old()
 
     local chart = builtin.Chart(
       {
@@ -76,19 +47,42 @@ local LineGroupStatChart = react.RegisterRecipe(
           class = "font-scale-body",
           styleSheet = styleutil.makeStyle(
             {
-              size = {400, 180},
+              size = {400, 360},
             }
           ),
         },
-        xAxisLabelFormatter = function(value: number): string return tostring(2000 + value) end,
+        xAxisLabelFormatter = function(value: number): string
+          return api.engine.util.chart.getChartLabel(config, math.floor(value), false)
+        end,
         yAxisLabelFormatter = function(value: number): string return api.util.formatMoney(math.floor(value)) end,
-        xAxisMarkers = {0, 1},
-        yAxisMarkers = {0, 1500, 3000, 4500},
+        xAxisMarkers = lineGroupAccountChart.xMarkers,
+        yAxisMarkers = lineGroupAccountChart.yMarkers,
         xAxisMin = 0,
         xAxisMax = 6,
         yAxisMin = 0,
-        yAxisMax = 4500,
-        series = getProfitSeriesForLineGroup(group),
+        yAxisMax = math.max(table.unpack(lineGroupAccountChart.yMarkers)),
+        series = {
+          builtin.Series(
+            {
+              label = "Profit",
+              type = "BAR",
+              color = color_util.toVec4(defaultColors.Positive),
+              lineWidth = 10.0,
+              xValues = lineGroupAccountChart.series[1][1],
+              yValues = lineGroupAccountChart.series[1][2],
+            }
+          ),
+          builtin.Series(
+            {
+              label = "Running Costs",
+              type = "BAR",
+              color = color_util.toVec4(defaultColors.Negative),
+              lineWidth = 10.0,
+              xValues = lineGroupAccountChart.series[2][1],
+              yValues = lineGroupAccountChart.series[2][2],
+            }
+          ),
+        },
       }
     )
 

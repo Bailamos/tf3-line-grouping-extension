@@ -1,16 +1,91 @@
-local function combineBalanceChartResultsForLines(_charts: {ChartResult}): BalanceChartData
-  -- Placeholder data until aggregation is implemented. Each call owns its arrays.
-  return {
-    xRange = {0, 1},
-    yRange = {0, 3000},
-    series = {
-      {{0, 1}, {2000, 3000}},
-      {{0, 1}, {1000, 1500}},
-    },
-    xMarkers = {0, 1},
-    yMarkers = {0, 1500, 3000},
-    numPotentialGroups = 2,
+local function copyValues(values: {number}): {number}
+  local result: {number} = {}
+  for index, value in ipairs(values) do
+    result[index] = value
+  end
+  return result
+end
+
+local function niceStep(value: number): number
+  local magnitude = 10 ^ math.floor(math.log(value) / math.log(10))
+  local fraction = value / magnitude
+  if fraction <= 1 then return magnitude end
+  if fraction <= 2 then return 2 * magnitude end
+  if fraction <= 5 then return 5 * magnitude end
+  return 10 * magnitude
+end
+
+local function updateYAxis(chart: BalanceChartData): nil
+  local minimum: number = 0
+  local maximum: number = 0
+  for _, series in ipairs(chart.series) do
+    for _, value in ipairs(series[2]) do
+      minimum = math.min(minimum, value)
+      maximum = math.max(maximum, value)
+    end
+  end
+
+  -- Leave 10% headroom and use readable 1/2/5-based tick intervals.
+  local lower = minimum * 1.1
+  local upper = maximum * 1.1
+  if minimum == 0 and maximum == 0 then
+    upper = 1
+  end
+  local step = niceStep((upper - lower) / 4)
+  local firstTick = math.floor(lower / step)
+  local lastTick = math.ceil(upper / step)
+  chart.yRange = {firstTick * step, lastTick * step}
+  chart.yMarkers = {}
+  for tick = firstTick, lastTick do
+    chart.yMarkers[#chart.yMarkers + 1] = tick * step
+  end
+end
+
+local function combineBalanceChartResultsForLines(charts: {ChartResult}): BalanceChartData
+  if #charts == 0 then
+    return {xRange = {0, 1}, yRange = {0, 1}, series = {}, xMarkers = {}, yMarkers = {0, 0.5, 1}, numPotentialGroups = 0}
+  end
+
+  local first = charts[1]
+  local result: BalanceChartData = {
+    xRange = copyValues(first.xRange),
+    yRange = copyValues(first.yRange),
+    series = {},
+    xMarkers = copyValues(first.xMarkers),
+    yMarkers = copyValues(first.yMarkers),
+    numPotentialGroups = first.numPotentialGroups,
   }
+
+  local totals: {{number: number}} = {}
+  for _, chart in ipairs(charts) do
+    for seriesIndex, series in ipairs(chart.series) do
+      if not totals[seriesIndex] then
+        totals[seriesIndex] = {}
+      end
+      for index, bucket in ipairs(series[1]) do
+        totals[seriesIndex][bucket] = (totals[seriesIndex][bucket] or 0) + series[2][index]
+      end
+    end
+    result.xRange[1] = math.min(result.xRange[1], chart.xRange[1])
+    result.xRange[2] = math.max(result.xRange[2], chart.xRange[2])
+    result.numPotentialGroups = math.max(result.numPotentialGroups, chart.numPotentialGroups)
+  end
+
+  for seriesIndex, values in ipairs(totals) do
+    local buckets: {number} = {}
+    for bucket, _ in pairs(values) do
+      buckets[#buckets + 1] = bucket
+    end
+    table.sort(buckets)
+    local amounts: {number} = {}
+    for index, bucket in ipairs(buckets) do
+      amounts[index] = values[bucket]
+    end
+    result.series[seriesIndex] = {buckets, amounts}
+  end
+
+  updateYAxis(result)
+  return result
 end
 
 return {combineBalanceChartResultsForLines = combineBalanceChartResultsForLines}

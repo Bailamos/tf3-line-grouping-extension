@@ -3,19 +3,111 @@ local util = require("bailando_line_overview_extension.content.gui.utils.balance
 local assertions = require("luassert")
 
 describe("combineBalanceChartResultsForLines", function()
-  it("returns the placeholder chart", function()
-    local actual = util.combineBalanceChartResultsForLines({})
-    local expected = {
+  it("should preserve a single chart series and recalculate its axis", function()
+    local testChart = {
       xRange = {0, 1},
       yRange = {0, 3000},
       series = {
-        {{0, 1}, {2000, 3000}},
+        {{0, 1}, {3000, 3000}},
         {{0, 1}, {1000, 1500}},
       },
       xMarkers = {0, 1},
       yMarkers = {0, 1500, 3000},
       numPotentialGroups = 2,
     }
-    assertions.same(expected, actual)
+    local result = util.combineBalanceChartResultsForLines({testChart})
+  
+    assertions.same(testChart.series, result.series)
+    assertions.same({0, 4000}, result.yRange)
+    assertions.same({0, 1000, 2000, 3000, 4000}, result.yMarkers)
   end)
+
+  it("should combine series data for 2 charts", function()
+    local testChart1 = {
+      xRange = {0, 1},
+      yRange = {0, 3000},
+      series = {
+        {{0, 1}, {3000, 3000}},
+        {{0, 1}, {1000, 1500}},
+      },
+      xMarkers = {0, 1},
+      yMarkers = {0, 1500, 3000},
+      numPotentialGroups = 2,
+    }
+     local testChart2 = {
+      xRange = {0, 1},
+      yRange = {0, 3000},
+      series = {
+        {{0, 1}, {2000, 3000}},
+        {{0, 1}, {1500, 1500}},
+      },
+      xMarkers = {0, 1},
+      yMarkers = {0, 1500, 3000},
+      numPotentialGroups = 2,
+    }
+    local result = util.combineBalanceChartResultsForLines({testChart1, testChart2})
+  
+    assertions.same({0, 8000}, result.yRange)
+    assertions.same({0, 2000, 4000, 6000, 8000}, result.yMarkers)
+    assertions.same(result.series, {
+        {{0, 1}, {5000, 6000}},
+        {{0, 1}, {2500, 3000}},
+    })
+  end)
+  it("should match buckets and leave inputs unchanged", function()
+    local first = {
+      xRange = {0, 1}, yRange = {0, 3000},
+      series = {{{0, 1}, {100, 200}}, {{0, 1}, {40, 50}}},
+      xMarkers = {0, 1}, yMarkers = {0, 3000}, numPotentialGroups = 2,
+    }
+    local second = {
+      xRange = {1, 2}, yRange = {0, 3000},
+      series = {{{1, 2}, {300, 400}}, {{1, 2}, {60, 70}}},
+      xMarkers = {1, 2}, yMarkers = {0, 3000}, numPotentialGroups = 2,
+    }
+    local result = util.combineBalanceChartResultsForLines({first, second})
+    assertions.same({
+      {{0, 1, 2}, {100, 500, 400}},
+      {{0, 1, 2}, {40, 110, 70}},
+    }, result.series)
+    result.series[1][2][1] = 999
+    assertions.same({100, 200}, first.series[1][2])
+    assertions.same({300, 400}, second.series[1][2])
+  end)
+
+  local function chartWithValues(income, costs)
+    return {
+      xRange = {0, 1}, yRange = {0, 1},
+      series = {{{0, 1}, income}, {{0, 1}, costs}},
+      xMarkers = {0, 1}, yMarkers = {0, 1}, numPotentialGroups = 2,
+    }
+  end
+
+  it("should use the largest value across income and costs for the axis", function()
+    local result = util.combineBalanceChartResultsForLines({
+      chartWithValues({100, 200}, {8000, 9000}),
+      chartWithValues({100, 200}, {9000, 8430}),
+    })
+    assertions.same({0, 20000}, result.yRange)
+    assertions.same({0, 5000, 10000, 15000, 20000}, result.yMarkers)
+  end)
+
+  it("should give zero values a nonzero axis range", function()
+    local result = util.combineBalanceChartResultsForLines({chartWithValues({0, 0}, {0, 0})})
+    assertions.same({0, 1}, result.yRange)
+    assertions.same({0, 0.5, 1}, result.yMarkers)
+  end)
+
+  it("should include negative values in the axis range", function()
+    local result = util.combineBalanceChartResultsForLines({chartWithValues({-100, 200}, {0, 0})})
+    assertions.same({-200, 300}, result.yRange)
+    assertions.same({-200, -100, 0, 100, 200, 300}, result.yMarkers)
+  end)
+
+  it("should handle no charts", function()
+    local result = util.combineBalanceChartResultsForLines({})
+    assertions.same({}, result.series)
+    assertions.equals(0, result.numPotentialGroups)
+  end)
+
 end)
