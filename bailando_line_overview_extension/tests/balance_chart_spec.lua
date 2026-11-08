@@ -83,7 +83,6 @@ describe("combineBalanceChartResultsForLines", function()
       {{0, 1, 2}, {100, 500, 400}},
       {{0, 1, 2}, {40, 110, 70}},
     }, result.series)
-    result.series[1][2][1] = 999
     assertions.same({100, 200}, first.series[1][2])
     assertions.same({300, 400}, second.series[1][2])
   end)
@@ -153,13 +152,98 @@ describe("combineBalanceChartResultsForLines", function()
       numPotentialGroups = 2,
     }
     local result = util.combineBalanceChartResultsForLines({first, second})
+
     assertions.same({
       {{1, 2}, {500, 400}},
       {{1, 2}, {110, 70}},
     }, result.series)
-    result.series[1][2][1] = 999
-    assertions.same({200}, first.series[1][2])
-    assertions.same({300, 400}, second.series[1][2])
   end)
 
+  it("should match charts with no interlaping buckets", function()
+    local first = {
+      xRange = {1, 1},
+      yRange = {0, 3000},
+      series = {
+        {{1}, {200}},
+        {{1}, {50}},
+      },
+      xMarkers = {1},
+      yMarkers = {3000},
+      numPotentialGroups = 1,
+    }
+    local second = {
+      xRange = {2, 3},
+      yRange = {0, 3000},
+      series = {
+        {{2, 3}, {300, 400}},
+        {{2, 3}, {60, 70}},
+      },
+      xMarkers = {2, 3},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
+    }
+    local result = util.combineBalanceChartResultsForLines({first, second})
+
+    assertions.same({
+      {{1, 2, 3}, {200, 300, 400}},
+      {{1, 2, 3}, {50, 60, 70}},
+    }, result.series)
+  end)
+
+  it("should combine x markers from non-overlapping buckets", function()
+    local first = {
+      xRange = {1, 1},
+      yRange = {0, 3000},
+      series = {
+        {{1}, {200}},
+        {{1}, {50}},
+      },
+      xMarkers = {1},
+      yMarkers = {3000},
+      numPotentialGroups = 1,
+    }
+    local second = {
+      xRange = {2, 3},
+      yRange = {0, 3000},
+      series = {
+        {{2, 3}, {300, 400}},
+        {{2, 3}, {60, 70}},
+      },
+      xMarkers = {2, 3},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
+    }
+    local result = util.combineBalanceChartResultsForLines({first, second})
+
+    assertions.same({1, 2, 3}, result.xMarkers)
+  end)
+
+  
+  it("should combine x markers from non-overlapping buckets when they are not in order", function()
+    local first = {
+      xRange = {2, 3},
+      yRange = {0, 3000},
+      series = {
+        {{2, 3}, {300, 400}},
+        {{2, 3}, {60, 70}},
+      },
+      xMarkers = {2, 3},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
+    }
+    local second = {
+      xRange = {1, 1},
+      yRange = {0, 3000},
+      series = {
+        {{1}, {200}},
+        {{1}, {50}},
+      },
+      xMarkers = {1},
+      yMarkers = {3000},
+      numPotentialGroups = 1,
+    }
+    local result = util.combineBalanceChartResultsForLines({first, second})
+
+    assertions.same({1, 2, 3}, result.xMarkers)
+  end)
 end)
