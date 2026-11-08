@@ -3,10 +3,40 @@ local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
+
+local LineGroupNameField = react.RegisterRecipe(
+  "LineGroupNameField",
+  function(groupId: integer, lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
+    local groupName = lineGroupsUtil.getGroupNameById(groupId)
+
+    local nameField = builtin.TextView(
+      {
+        text = groupName,
+      }
+    )
+
+    local nameFieldEditMode = gui_react_util.FocusTextInputField(
+      {
+        class = "font-scale-body",
+        value = "test",
+        onValueChange = function(newName: string) lineGroupNameEditModeEnabled:set(false) end,
+        onCancel = function() lineGroupNameEditModeEnabled:set(false) end,
+      }
+    )
+    return builtin.FloatingLayout(
+      {
+        children = {
+          lineGroupNameEditModeEnabled:old() and nameFieldEditMode or nameField,
+        },
+      }
+    )
+  end
+)
 
 local ToggleEditGroupNameButton = react.RegisterRecipe(
   "ToggleEditGroupNameButton",
-  function(): TreeNodeId
+  function(lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
     return builtin.FloatingLayout(
       {
         children = {
@@ -21,7 +51,10 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
                   scaling = builtin.type.ImageViewScaling.AutoFit,
                 }
               ),
-              onClick = function() debugPrint("Clicked") end,
+              onClick = function()
+                local value = lineGroupNameEditModeEnabled:old()
+                lineGroupNameEditModeEnabled:set(not value)
+              end,
             }
           ),
         },
@@ -107,21 +140,17 @@ end
 local LineGroupCell = react.RegisterRecipe(
   "LineGroupCell",
   function(params: Builtin.TableCellParamT<LineGroupRepository>): TreeNodeId
-    local rowKey = params.rowKey
-    local group = lineGroupsUtil.getGroupNameById(rowKey)
+    local groupId = params.rowKey
     local userParams = params.userParam
+    local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
 
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
         children = {
           ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
-          builtin.TextView(
-            {
-              text = group,
-            }
-          ),
-          ToggleEditGroupNameButton(),
+          LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
+          ToggleEditGroupNameButton(lineGroupNameEditModeEnabled),
         },
       }
     )

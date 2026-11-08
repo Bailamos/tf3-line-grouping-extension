@@ -1,6 +1,6 @@
 local record LineGroupRepository
   nextId: integer
-  lineGroups: {integer: {integer}}
+  lineGroups: {integer: LineGroup}
 
   addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
 end
@@ -16,7 +16,7 @@ function LineGroupRepository:new(): LineGroupRepository
 end
 
 function LineGroupRepository:addLineToGroup(lines: {integer}): nil
-  self.lineGroups[self.nextId] = lines
+  self.lineGroups[self.nextId] = {lines = lines}
   self.nextId = self.nextId + 1
 end
 
@@ -41,7 +41,6 @@ local function ensureRepositoryIsInit(state: GameScriptState<LineGroupRepository
 
     state:set(repository)
   end
-
 end
 
 local script: GameScript<LineGroupRepository> = {
