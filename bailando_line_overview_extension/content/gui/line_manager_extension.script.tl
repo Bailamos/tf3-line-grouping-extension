@@ -7,6 +7,9 @@ local LineGroupTable = ug_require("bailando_line_overview_extension::/gui/recipi
 local LineGroupDetailsTable = ug_require(
   "bailando_line_overview_extension::/gui/recipies/line_group_details_table.recipe.tl"
 ) as Recipe<ReactStateT<integer>>
+local LineGroupStatChart = ug_require(
+  "bailando_line_overview_extension::/gui/recipies/line_group_stats_chart.recipe.tl"
+) as Recipe<ReactStateT<integer>>
 local CreateLineGroupButton = ug_require(
   "bailando_line_overview_extension::/gui/recipies/create_line_group_button.recipe.tl"
 ) as Recipe<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>>
@@ -45,6 +48,7 @@ local ManagerContentReplacement = react.RegisterRecipe(
                     ),
                     LineGroupTable(selectedGroupId, params.toolParam.lineManagerStateRef),
                     LineGroupDetailsTable(selectedGroupId),
+                    LineGroupStatChart(selectedGroupId),
                   },
                 }
               ),

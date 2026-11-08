@@ -6,7 +6,9 @@ local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/
 
 local ToggleSelectGroup = react.RegisterRecipe(
   "ToggleSelectGroup",
-  function(selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
+  function(
+    selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
+  ): TreeNodeId
     local selectedGroupIdMirror = react.useMirrorState(selectedGroupIdState)
 
     local selectGroupLines = function(selectedGroupId: integer): nil
@@ -27,12 +29,14 @@ local ToggleSelectGroup = react.RegisterRecipe(
       end
 
       local state = lineManagerStateRef:get()
-      lineManagerStateRef:set({
-        lineListEntitiesSelected = selected,
-        lineListEntitiesUnselected = unselected,
-        depotListEntitiesSelected = state.depotListEntitiesSelected,
-        depotListEntitiesUnselected = state.depotListEntitiesUnselected,
-      })
+      lineManagerStateRef:set(
+        {
+          lineListEntitiesSelected = selected,
+          lineListEntitiesUnselected = unselected,
+          depotListEntitiesSelected = state.depotListEntitiesSelected,
+          depotListEntitiesUnselected = state.depotListEntitiesUnselected,
+        }
+      )
     end
 
     local lineCheckbox = builtin.CheckBox(
