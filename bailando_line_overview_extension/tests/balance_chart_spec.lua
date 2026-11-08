@@ -16,7 +16,7 @@ describe("combineBalanceChartResultsForLines", function()
       numPotentialGroups = 2,
     }
     local result = util.combineBalanceChartResultsForLines({testChart})
-  
+
     assertions.same(testChart.series, result.series)
     assertions.same({0, 4000}, result.yRange)
     assertions.same({0, 1000, 2000, 3000, 4000}, result.yMarkers)
@@ -34,7 +34,7 @@ describe("combineBalanceChartResultsForLines", function()
       yMarkers = {0, 1500, 3000},
       numPotentialGroups = 2,
     }
-     local testChart2 = {
+    local testChart2 = {
       xRange = {0, 1},
       yRange = {0, 3000},
       series = {
@@ -46,24 +46,37 @@ describe("combineBalanceChartResultsForLines", function()
       numPotentialGroups = 2,
     }
     local result = util.combineBalanceChartResultsForLines({testChart1, testChart2})
-  
+
     assertions.same({0, 8000}, result.yRange)
     assertions.same({0, 2000, 4000, 6000, 8000}, result.yMarkers)
     assertions.same(result.series, {
-        {{0, 1}, {5000, 6000}},
-        {{0, 1}, {2500, 3000}},
+      {{0, 1}, {5000, 6000}},
+      {{0, 1}, {2500, 3000}},
     })
   end)
+
   it("should match buckets and leave inputs unchanged", function()
     local first = {
-      xRange = {0, 1}, yRange = {0, 3000},
-      series = {{{0, 1}, {100, 200}}, {{0, 1}, {40, 50}}},
-      xMarkers = {0, 1}, yMarkers = {0, 3000}, numPotentialGroups = 2,
+      xRange = {0, 1},
+      yRange = {0, 3000},
+      series = {
+        {{0, 1}, {100, 200}},
+        {{0, 1}, {40, 50}},
+      },
+      xMarkers = {0, 1},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
     }
     local second = {
-      xRange = {1, 2}, yRange = {0, 3000},
-      series = {{{1, 2}, {300, 400}}, {{1, 2}, {60, 70}}},
-      xMarkers = {1, 2}, yMarkers = {0, 3000}, numPotentialGroups = 2,
+      xRange = {1, 2},
+      yRange = {0, 3000},
+      series = {
+        {{1, 2}, {300, 400}},
+        {{1, 2}, {60, 70}},
+      },
+      xMarkers = {1, 2},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
     }
     local result = util.combineBalanceChartResultsForLines({first, second})
     assertions.same({
@@ -77,9 +90,15 @@ describe("combineBalanceChartResultsForLines", function()
 
   local function chartWithValues(income, costs)
     return {
-      xRange = {0, 1}, yRange = {0, 1},
-      series = {{{0, 1}, income}, {{0, 1}, costs}},
-      xMarkers = {0, 1}, yMarkers = {0, 1}, numPotentialGroups = 2,
+      xRange = {0, 1},
+      yRange = {0, 1},
+      series = {
+        {{0, 1}, income},
+        {{0, 1}, costs},
+      },
+      xMarkers = {0, 1},
+      yMarkers = {0, 1},
+      numPotentialGroups = 2,
     }
   end
 
@@ -108,6 +127,39 @@ describe("combineBalanceChartResultsForLines", function()
     local result = util.combineBalanceChartResultsForLines({})
     assertions.same({}, result.series)
     assertions.equals(0, result.numPotentialGroups)
+  end)
+
+  it("should match charts with different number of buckets", function()
+    local first = {
+      xRange = {1, 1},
+      yRange = {0, 3000},
+      series = {
+        {{1}, {200}},
+        {{1}, {50}},
+      },
+      xMarkers = {1},
+      yMarkers = {3000},
+      numPotentialGroups = 1,
+    }
+    local second = {
+      xRange = {1, 2},
+      yRange = {0, 3000},
+      series = {
+        {{1, 2}, {300, 400}},
+        {{1, 2}, {60, 70}},
+      },
+      xMarkers = {1, 2},
+      yMarkers = {0, 3000},
+      numPotentialGroups = 2,
+    }
+    local result = util.combineBalanceChartResultsForLines({first, second})
+    assertions.same({
+      {{1, 2}, {500, 400}},
+      {{1, 2}, {110, 70}},
+    }, result.series)
+    result.series[1][2][1] = 999
+    assertions.same({200}, first.series[1][2])
+    assertions.same({300, 400}, second.series[1][2])
   end)
 
 end)
