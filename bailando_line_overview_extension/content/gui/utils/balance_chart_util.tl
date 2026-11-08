@@ -51,13 +51,20 @@ local function combineBalanceChartResultsForLines(charts: {ChartResult}): Balanc
     xRange = copyValues(first.xRange),
     yRange = copyValues(first.yRange),
     series = {},
-    xMarkers = copyValues(first.xMarkers),
+    xMarkers = {},
     yMarkers = copyValues(first.yMarkers),
     numPotentialGroups = first.numPotentialGroups,
   }
 
   local totals: {{number: number}} = {}
+  local includedMarkers: {number: boolean} = {}
   for _, chart in ipairs(charts) do
+    for _, marker in ipairs(chart.xMarkers) do
+      if not includedMarkers[marker] then
+        includedMarkers[marker] = true
+        result.xMarkers[#result.xMarkers + 1] = marker
+      end
+    end
     for seriesIndex, series in ipairs(chart.series) do
       if not totals[seriesIndex] then
         totals[seriesIndex] = {}
@@ -84,6 +91,7 @@ local function combineBalanceChartResultsForLines(charts: {ChartResult}): Balanc
     result.series[seriesIndex] = {buckets, amounts}
   end
 
+  table.sort(result.xMarkers)
   updateYAxis(result)
   return result
 end
