@@ -4,8 +4,34 @@ local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 
-local ToggleSelectGroup = react.RegisterRecipe(
-  "ToggleSelectGroup",
+local ToggleEditGroupNameButton = react.RegisterRecipe(
+  "ToggleEditGroupNameButton",
+  function(): TreeNodeId
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              meta = {
+                tooltip = "Rename group",
+              },
+              content = builtin.ImageView(
+                {
+                  path = "::/gui/line_vehicle_mgmt/icons/rename.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = function() debugPrint("Clicked") end,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
+local ToggleSelectGroupCheckbox = react.RegisterRecipe(
+  "ToggleSelectGroupCheckbox",
   function(
     selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
   ): TreeNodeId
@@ -89,12 +115,13 @@ local LineGroupCell = react.RegisterRecipe(
       {
         orientation = builtin.type.Orientation.Horizontal,
         children = {
-          ToggleSelectGroup(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
+          ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
           builtin.TextView(
             {
               text = group,
             }
           ),
+          ToggleEditGroupNameButton(),
         },
       }
     )
