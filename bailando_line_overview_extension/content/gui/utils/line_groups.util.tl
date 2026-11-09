@@ -60,13 +60,20 @@ local function getLinesForGroup(groupId: integer): {integer}
 end
 
 local function getGroupNameById(searchedId: integer): string
-  local lineGroups = getGroupById(searchedId)
+  local lineGroups = getLineGroups()
+  local searchedGroups = lineGroups[searchedId]
 
-  if lineGroups == nil then
+  if searchedGroups.name then
+    return searchedGroups.name
+  end
+
+  local lines = getGroupById(searchedId)
+
+  if lines == nil then
     return nil
   end
 
-  return "Group " .. searchedId .. " (" .. lineGroups .. ")"
+  return "Group " .. searchedId .. " (" .. lines .. ")"
 end
 
 return {

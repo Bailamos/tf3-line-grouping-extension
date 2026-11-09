@@ -8,26 +8,40 @@ local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUt
 local LineGroupNameField = react.RegisterRecipe(
   "LineGroupNameField",
   function(groupId: integer, lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
-    local groupName = lineGroupsUtil.getGroupNameById(groupId)
+    local makeNameState = function(): string
+      local groupName = lineGroupsUtil.getGroupNameById(groupId)
+      return groupName
+    end
 
-    local nameField = builtin.TextView(
-      {
-        text = groupName,
-      }
+    local makeNameCommand = function(newName: string): Command<ScriptingSendEventCommandData>, nil
+      return api.cmd.makeScriptingSendEventCmd(
+        "", "bailando.lineManagerExtension", "bailando.renameGroup", {groupId = groupId, newName = newName}
+      )
+    end
+
+    local nameState, commitName: ReactStateT<string>, function(string) = engine_react_util.useStepStateTimerWithCommit(
+      makeNameState, 0, makeNameCommand
     )
 
-    local nameFieldEditMode = gui_react_util.FocusTextInputField(
-      {
-        class = "font-scale-body",
-        value = "test",
-        onValueChange = function(newName: string) lineGroupNameEditModeEnabled:set(false) end,
-        onCancel = function() lineGroupNameEditModeEnabled:set(false) end,
-      }
-    )
     return builtin.FloatingLayout(
       {
         children = {
-          lineGroupNameEditModeEnabled:old() and nameFieldEditMode or nameField,
+          lineGroupNameEditModeEnabled:old()
+            and gui_react_util.FocusTextInputField(
+              {
+                class = "font-scale-body",
+                value = nameState:old(),
+                onValueChange = function(newName: string)
+                  commitName(newName)
+                  lineGroupNameEditModeEnabled:set(false)
+                end,
+                onCancel = function() lineGroupNameEditModeEnabled:set(false) end,
+              }
+            ) or builtin.TextView(
+            {
+              text = nameState:old(),
+            }
+          ),
         },
       }
     )
@@ -36,7 +50,9 @@ local LineGroupNameField = react.RegisterRecipe(
 
 local ToggleEditGroupNameButton = react.RegisterRecipe(
   "ToggleEditGroupNameButton",
-  function(lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
+  function(
+    lineGroupNameEditModeEnabled: ReactStateT<boolean>, lineGroupNameEditLockState: ReactStateT<boolean>
+  ): TreeNodeId
     return builtin.FloatingLayout(
       {
         children = {
@@ -52,8 +68,10 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
                 }
               ),
               onClick = function()
-                local value = lineGroupNameEditModeEnabled:old()
-                lineGroupNameEditModeEnabled:set(not value)
+                if not lineGroupNameEditLockState:old() then
+                  local value = lineGroupNameEditModeEnabled:old()
+                  lineGroupNameEditModeEnabled:set(not value)
+                end
               end,
             }
           ),
@@ -143,6 +161,20 @@ local LineGroupCell = react.RegisterRecipe(
     local groupId = params.rowKey
     local userParams = params.userParam
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
+    local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
+
+    react.onMouseEvent(
+      function(evt: Gui.Mouse.Event): boolean
+        if evt.type == api.gui.mouse.Event.Type.Pressed then
+          if lineGroupNameEditModeEnabled:old() then
+            lineGroupNameEditLockState:set(true)
+          end
+        elseif evt.type == api.gui.mouse.Event.Type.Released then
+          lineGroupNameEditLockState:set(false)
+        end
+        return false
+      end
+    )
 
     return builtin.BoxLayout(
       {
@@ -150,7 +182,7 @@ local LineGroupCell = react.RegisterRecipe(
         children = {
           ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
           LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
-          ToggleEditGroupNameButton(lineGroupNameEditModeEnabled),
+          ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
         },
       }
     )
