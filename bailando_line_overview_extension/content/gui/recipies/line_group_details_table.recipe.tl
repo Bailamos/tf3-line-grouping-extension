@@ -1,36 +1,40 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 
-local ToggleSelectLineGroupDetails = react.RegisterRecipe(
-  "ToggleSelectLineGroupDetails",
+local RemoveLineFromGroupButton = react.RegisterRecipe(
+  "RemoveLineFromGroupButton",
   function(): TreeNodeId
-    local isSelectedState = react.useState(0)
-    local lineCheckbox = builtin.CheckBox(
-      {
-        meta = {
-          tooltip = "select",
-        },
-        onValueChange = function(__val: integer)
-          if isSelectedState:old() == 0 then
-            isSelectedState:set(1)
-          else
-            isSelectedState:set(0)
-          end
-        end,
-        value = isSelectedState:old(),
-      }
-    )
+    -- local deleteGroup = function()
+    --   if selectedGroupIdState:old() == groupId then
+    --     selectedGroupIdState:set(-1)
+    --     selectGroupLines(-1, lineManagerStateRef)
+    --   end
+
+    --   api.cmd.sendCommand(
+    --     api.cmd.makeScriptingSendEventCmd(
+    --       "", "bailando.lineManagerExtension", "bailando.deleteGroup", {groupId = groupId}
+    --     )
+    --   )
+    -- end
 
     return builtin.FloatingLayout(
       {
         children = {
-          builtin.FloatingLayoutChild(
+          builtin.Button(
             {
-              h = -1,
-              v = -1,
-              item = lineCheckbox,
+              meta = {
+                tooltip = "Remove line from group",
+              },
+              content = builtin.ImageView(
+                {
+                  path = "::/gui/line_vehicle_mgmt/icons/symbol_trash_bin_20.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = function() debugPrint("Clicked!") end,
             }
           ),
         },
@@ -46,16 +50,28 @@ end
 local LineGroupDetailsCell = react.RegisterRecipe(
   "LineGroupDetailsCell",
   function(params: Builtin.TableCellParamT<LineGroupRepository>): TreeNodeId
+    local lineName: ReactStateT<string> = engine_react_util.useStepState(
+      function(): string
+        local lineName = api.engine.util.getEntityName(params.rowKey) or ""
+
+        return lineName
+      end
+    )
+
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
         children = {
-          ToggleSelectLineGroupDetails(),
-          builtin.TextView(
+          line_react_util.ColorWidget(
             {
-              text = api.engine.util.getEntityName(params.rowKey) or "",
+              entity = params.rowKey,
+              color = nil,
+              tooltip = nil,
+              onClick = nil,
             }
           ),
+          builtin.TextView({text = lineName:old()}),
+          RemoveLineFromGroupButton(),
         },
       }
     )

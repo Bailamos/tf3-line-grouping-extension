@@ -14,14 +14,65 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
+    -- Match the original line table's color button and name button spacing.
+    a("R::LineGroupDetailsCell R::ColorWidget", {
+        margin = { 4, 4, 4, 4 },
+    })
+
     a("R::LineGroupDetailsCell TextView", {
-        margin = { 0, 0, 0, 0 },
+        margin = { 2, 3, 2, 3 },
         padding = { 0, 1, 0, 1 },
+    })
+
+    -- Reserve space for the remove button, regardless of line name length.
+    a("R::RemoveLineFromGroupButton", {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+    })
+
+    a("R::RemoveLineFromGroupButton Button", {
+        visibility = "hidden",
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+        padding = { 4, 4, 4, 4 },
+        margin = { 0, 0, 0, 0 },
+    })
+
+    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button", {
+        visibility = "visible",
+    })
+
+    a("R::RemoveLineFromGroupButton ImageView", {
+        size = { 16, 16 },
+        minSize = { 16, 16 },
+        maxSize = { 16, 16 },
     })
 
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+
+    a([[R::RemoveLineFromGroupButton Button,
+        R::RemoveLineFromGroupButton Button:hover,
+        R::RemoveLineFromGroupButton Button:active]], {
+        backgroundImage1 = { fileName = "" },
+        backgroundImage2 = { fileName = "" },
+        backgroundColor = colors.Invisible,
+        backgroundColor1 = colors.Invisible,
+        backgroundColor2 = colors.Invisible,
+        borderImage = { fileName = "" },
+        borderColor = colors.Invisible,
+    })
+
+    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:hover", {
+        backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
+    })
+
+    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:active", {
+        backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
+    })
 
     a("R::LineGroupDetailsTable", {
         backgroundImage1 = {
