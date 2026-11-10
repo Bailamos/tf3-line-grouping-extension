@@ -64,7 +64,7 @@ local function getLineGroupDisplayName(searchedId: integer): string
     end
   end
 
-  return "Group " .. searchedId
+  return "Group " .. searchedId .. " (" .. table.concat(lineNames, ",") .. ")"
 end
 
 return {

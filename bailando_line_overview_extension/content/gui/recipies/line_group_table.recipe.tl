@@ -35,7 +35,9 @@ local LineGroupNameField = react.RegisterRecipe(
                 class = "font-scale-body",
                 value = nameState:old(),
                 onValueChange = function(newName: string)
-                  commitName(newName)
+                  if newName ~= nameState:old() then
+                    commitName(newName)
+                  end
                   lineGroupNameEditModeEnabled:set(false)
                 end,
                 onCancel = function() lineGroupNameEditModeEnabled:set(false) end,
