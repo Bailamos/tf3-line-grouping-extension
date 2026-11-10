@@ -40,8 +40,7 @@ local LineGroupStatChart = react.RegisterRecipe(
     )
 
     local lineGroupAccountChart = lineGroupAccountChartState:old()
-
-    local isLineGroupChartEmpty = lineGroupAccountChart == {}
+    local isLineGroupChartEmpty = lineGroupAccountChart.numPotentialGroups == 0
     local chart = builtin.Chart(
       {
         meta = {
@@ -62,8 +61,8 @@ local LineGroupStatChart = react.RegisterRecipe(
         xAxisMax = 6,
         yAxisMin = 0,
         yAxisMax = math.max(table.unpack(lineGroupAccountChart.yMarkers)),
-        series = isLineGroupChartEmpty
-          and {
+        series = isLineGroupChartEmpty and {}
+          or {
             builtin.Series(
               {
                 label = "Profit",
@@ -84,7 +83,7 @@ local LineGroupStatChart = react.RegisterRecipe(
                 yValues = lineGroupAccountChart.series[2][2],
               }
             ),
-          } or {},
+          },
       }
     )
 
