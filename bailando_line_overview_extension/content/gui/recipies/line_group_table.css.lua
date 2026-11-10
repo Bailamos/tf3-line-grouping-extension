@@ -19,9 +19,55 @@ function data()
         padding = { 0, 1, 0, 1 },
     })
 
+    -- Reserve the same space for every rename button, regardless of name length.
+    a("R::ToggleEditGroupNameButton", {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+    })
+
+    a("R::ToggleEditGroupNameButton Button", {
+        visibility = "hidden",
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+        padding = { 4, 4, 4, 4 },
+        margin = { 0, 0, 0, 0 },
+    })
+
+    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button", {
+        visibility = "visible",
+    })
+
+    a("R::ToggleEditGroupNameButton ImageView", {
+        size = { 16, 16 },
+        minSize = { 16, 16 },
+        maxSize = { 16, 16 },
+    })
+
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+
+    a([[R::ToggleEditGroupNameButton Button,
+        R::ToggleEditGroupNameButton Button:hover,
+        R::ToggleEditGroupNameButton Button:active]], {
+        backgroundImage1 = { fileName = "" },
+        backgroundImage2 = { fileName = "" },
+        backgroundColor = colors.Invisible,
+        backgroundColor1 = colors.Invisible,
+        backgroundColor2 = colors.Invisible,
+        borderImage = { fileName = "" },
+        borderColor = colors.Invisible,
+    })
+
+    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover", {
+        backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
+    })
+
+    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:active", {
+        backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
+    })
 
     a("R::LineGroupsTable", {
         backgroundImage1 = {

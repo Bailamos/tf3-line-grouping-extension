@@ -1,4 +1,4 @@
-local function getLineGroups(): {integer: {integer}}
+local function getAllLineGroups(): {integer: LineGroup}
   local entity = api.engine.system.gameScriptSystem.getEntityForGameScript(
     "bailando_line_overview_extension::/gui/line_groups.gs"
   )
@@ -15,14 +15,14 @@ local function getLineGroups(): {integer: {integer}}
     return {}
   end
 
-  local state = component.state as {string: {integer: {integer}}}
+  local state = component.state as {string: {integer: LineGroup}}
   local lineGroups = state.lineGroups
 
   return lineGroups or {}
 end
 
-local function getGroups(): {integer}
-  local lineGroups = getLineGroups()
+local function getAllLineGroupsIds(): {integer}
+  local lineGroups = getAllLineGroups()
   local lineGroupsIds: {integer} = {}
 
   for id, _ in pairs(lineGroups) do
@@ -32,46 +32,43 @@ local function getGroups(): {integer}
   return lineGroupsIds
 end
 
-local function getGroupById(searchedId: integer): string
-  local lineGroups = getLineGroups()
-
-  if lineGroups[searchedId] then
-    local names: {string} = {}
-    for _, lineId in ipairs(lineGroups[searchedId]) do
-      local name = api.engine.util.getEntityName(lineId)
-      if name then
-        names[#names + 1] = name
-      end
-    end
-    return table.concat(names, ",")
-  end
-
-  return ""
-end
-
-local function getLinesForGroup(groupId: integer): {integer}
-  local lineGroups = getLineGroups()
+local function getLineIdsForGroup(groupId: integer): {integer}
+  local lineGroups = getAllLineGroups()
 
   if lineGroups[groupId] then
-    return lineGroups[groupId]
+    return lineGroups[groupId].lines
   end
 
   return {}
 end
 
-local function getGroupNameById(searchedId: integer): string
-  local lineGroups = getGroupById(searchedId)
+local function getLineGroupDisplayName(searchedId: integer): string
+  local lineGroups = getAllLineGroups()
+  local searchedGroups = lineGroups[searchedId]
 
-  if lineGroups == nil then
+  if searchedGroups.name then
+    return searchedGroups.name
+  end
+
+  local lines = searchedGroups.lines
+
+  if lines == nil then
     return nil
   end
 
-  return "Group " .. searchedId .. " (" .. lineGroups .. ")"
+  local lineNames: {string} = {}
+  for _, lineId in ipairs(lines) do
+    local lineName = api.engine.util.getEntityName(lineId)
+    if lineName then
+      lineNames[#lineNames + 1] = lineName
+    end
+  end
+
+  return "Group " .. searchedId .. " (" .. table.concat(lineNames) .. ")"
 end
 
 return {
-  getGroups = getGroups,
-  getGroupById = getGroupById,
-  getGroupNameById = getGroupNameById,
-  getLinesForGroup = getLinesForGroup,
+  getAllLineGroupsIds = getAllLineGroupsIds,
+  getLineGroupDisplayName = getLineGroupDisplayName,
+  getLineIdsForGroup = getLineIdsForGroup,
 }

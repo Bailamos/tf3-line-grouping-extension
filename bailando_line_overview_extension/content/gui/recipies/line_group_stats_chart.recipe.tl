@@ -17,7 +17,7 @@ local LineGroupStatChart = react.RegisterRecipe(
       return nil
     end
 
-    local groupLines = lineGroupsUtil.getLinesForGroup(groupId)
+    local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
     local config: ChartConfig = api.type.ChartConfig.new()
     config.count = 5
     config.yStepScale = 1.5

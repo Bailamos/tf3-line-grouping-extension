@@ -1,6 +1,6 @@
 local record LineGroupRepository
   nextId: integer
-  lineGroups: {integer: {integer}}
+  lineGroups: {integer: LineGroup}
 
   addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
 end
@@ -16,13 +16,22 @@ function LineGroupRepository:new(): LineGroupRepository
 end
 
 function LineGroupRepository:addLineToGroup(lines: {integer}): nil
-  self.lineGroups[self.nextId] = lines
+  self.lineGroups[self.nextId] = {lines = lines}
   self.nextId = self.nextId + 1
+end
+
+function LineGroupRepository:renameGroup(groupId: integer, newName: string): nil
+  self.lineGroups[groupId].name = newName
 end
 
 local record AddLineToGroupPayload
   lines: {integer}
   groupName: string
+end
+
+local record RenameLineGroupPayload
+  groupId: integer
+  newName: string
 end
 
 local function getRepository(state: GameScriptState<LineGroupRepository>): LineGroupRepository
@@ -41,7 +50,6 @@ local function ensureRepositoryIsInit(state: GameScriptState<LineGroupRepository
 
     state:set(repository)
   end
-
 end
 
 local script: GameScript<LineGroupRepository> = {
@@ -51,6 +59,7 @@ local script: GameScript<LineGroupRepository> = {
     if not state:hasEventSubscriptions() then
       state:subscribeToEvent("bailando.assignLineToGroup")
       state:subscribeToEvent("bailando.clearAllGroups")
+      state:subscribeToEvent("bailando.renameGroup")
     end
   end,
   handleEvent = function(
@@ -59,21 +68,22 @@ local script: GameScript<LineGroupRepository> = {
     _eventSenderId: string,
     eventDestinationId: string,
     eventName: string,
-    eventPayload: AddLineToGroupPayload
+    eventPayload: table
   ): any
     if eventDestinationId ~= "bailando.lineManagerExtension" then
       return
     end
 
     if eventName == "bailando.assignLineToGroup" then
-      if eventPayload.groupName == "" or #eventPayload.lines == 0 then
+      local payload = eventPayload as AddLineToGroupPayload
+      if payload.groupName == "" or #payload.lines == 0 then
         debugPrint("Group name or line not selected!")
         return
       end
 
       local lineGroupRepository = getRepository(state)
 
-      lineGroupRepository:addLineToGroup(eventPayload.lines)
+      lineGroupRepository:addLineToGroup(payload.lines)
 
       state:set(lineGroupRepository)
       debugPrint(lineGroupRepository)
@@ -87,6 +97,20 @@ local script: GameScript<LineGroupRepository> = {
 
       state:set(lineGroupRepository)
       debugPrint(lineGroupRepository)
+
+      return
+    end
+
+    if eventName == "bailando.renameGroup" then
+      local payload = eventPayload as RenameLineGroupPayload
+      if payload.newName == nil or payload.groupId == nil then
+        debugPrint("New group name or groupd id not provided!")
+        return
+      end
+      local lineGroupRepository = getRepository(state)
+
+      lineGroupRepository:renameGroup(payload.groupId, payload.newName)
+      state:set(lineGroupRepository)
 
       return
     end
