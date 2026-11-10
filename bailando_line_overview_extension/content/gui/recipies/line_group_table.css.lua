@@ -96,6 +96,22 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
+    a("R::LineGroupsTable R::Component!line-group-feedback", {
+        backgroundImage1 = {
+            fileName = "::/gui/entity_window/design/card_surface.tga",
+            horizontal = { 0, 6, 26, 32 },
+            vertical = { 0, 6, 26, 32 },
+        },
+        borderImage = {
+            fileName = "::/gui/entity_window/design/card_contour.tga",
+            horizontal = { 0, 6, 26, 32 },
+            vertical = { 0, 6, 26, 32 },
+        },
+        backgroundColor1 = colors.BaseLight,
+        borderColor = colors.AccentLight,
+        padding = { 8, 8, 8, 8 },
+    })
+
     local transparency = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/transparency.gres")
     ).data

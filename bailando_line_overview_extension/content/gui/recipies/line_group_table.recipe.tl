@@ -4,6 +4,7 @@ local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
+local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 
 local function selectGroupLines(selectedGroupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): nil
   local groupLines: {integer: boolean} = {}
@@ -112,7 +113,10 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
 local DeleteLineGroupButton = react.RegisterRecipe(
   "DeleteLineGroupButton",
   function(
-    groupId: integer, selectedGroupIdState: ReactStateT<integer>, lineManagerStateRef: ReactRefT<LineManagerState>
+    groupId: integer,
+    selectedGroupIdState: ReactStateT<integer>,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   ): TreeNodeId
     local deleteGroup = function()
       if selectedGroupIdState:old() == groupId then
@@ -124,6 +128,25 @@ local DeleteLineGroupButton = react.RegisterRecipe(
         api.cmd.makeScriptingSendEventCmd(
           "", "bailando.lineManagerExtension", "bailando.deleteGroup", {groupId = groupId}
         )
+      )
+    end
+
+    local showConfirmationPopup = function()
+      local viewer = feedbackViewerRef:get()
+      if not viewer then
+        return
+      end
+
+      viewer:getApi().addFeedback(
+        "Delete" .. lineGroupsUtil.getLineGroupDisplayName(groupId) .. " group? This won't delete assosciated lines.",
+        "Question",
+        {
+          acceptText = "Delete",
+          onAccept = deleteGroup,
+        },
+        nil,
+        groupId,
+        true
       )
     end
 
@@ -141,7 +164,7 @@ local DeleteLineGroupButton = react.RegisterRecipe(
                   scaling = builtin.type.ImageViewScaling.AutoFit,
                 }
               ),
-              onClick = deleteGroup,
+              onClick = showConfirmationPopup,
             }
           ),
         },
@@ -192,6 +215,7 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
 )
 
 local record LineGroupCellParams
+  feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
 end
@@ -224,7 +248,9 @@ local LineGroupCell = react.RegisterRecipe(
           ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
           LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
           ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
-          DeleteLineGroupButton(groupId, userParams.selectedGroupIdState, userParams.lineManagerStateRef),
+          DeleteLineGroupButton(
+            groupId, userParams.selectedGroupIdState, userParams.lineManagerStateRef, userParams.feedbackViewerRef
+          ),
         },
       }
     )
@@ -242,9 +268,10 @@ local LineGroupsTable = react.RegisterRecipe(
       end
     )
 
-    return builtin.BoxLayout(
+    local feedbackViewerRef = react.useNodeRef(feedback_list_util.FeedbackList)
+
+    return builtin.FloatingLayout(
       {
-        orientation = builtin.type.Orientation.Vertical,
         children = {
           builtin.DataTable(
             {
@@ -263,9 +290,18 @@ local LineGroupsTable = react.RegisterRecipe(
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               userParam = {
+                feedbackViewerRef = feedbackViewerRef,
                 selectedGroupIdState = selectedGroupIdState,
                 lineManagerStateRef = lineManagerStateRef,
               },
+            }
+          ),
+          builtin.FloatingLayoutChild(
+            {
+              h = 0.5,
+              v = 0.5,
+              overflowMode = builtin.type.FloatingLayoutOverflowMode.Overflow,
+              item = feedback_list_util.FeedbackList(react.ref(feedbackViewerRef), {}),
             }
           ),
         },
