@@ -3,6 +3,8 @@ local record LineGroupRepository
   lineGroups: {integer: LineGroup}
 
   addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
+  renameGroup: function(this: LineGroupRepository, groupId: integer, newName: string): nil
+  deleteGroup: function(this: LineGroupRepository, groupId: integer): nil
 end
 
 function LineGroupRepository:new(): LineGroupRepository
@@ -24,6 +26,10 @@ function LineGroupRepository:renameGroup(groupId: integer, newName: string): nil
   self.lineGroups[groupId].name = newName
 end
 
+function LineGroupRepository:deleteGroup(groupId: integer): nil
+  self.lineGroups[groupId] = nil
+end
+
 local record AddLineToGroupPayload
   lines: {integer}
   groupName: string
@@ -32,6 +38,10 @@ end
 local record RenameLineGroupPayload
   groupId: integer
   newName: string
+end
+
+local record DeleteGroupPayload
+  groupId: integer
 end
 
 local function getRepository(state: GameScriptState<LineGroupRepository>): LineGroupRepository
@@ -61,6 +71,7 @@ local script: GameScript<LineGroupRepository> = {
       state:subscribeToEvent("bailando.clearAllGroups")
       state:subscribeToEvent("bailando.renameGroup")
     end
+    state:subscribeToEvent("bailando.deleteGroup")
   end,
   handleEvent = function(
     _userParams: table,
@@ -104,12 +115,26 @@ local script: GameScript<LineGroupRepository> = {
     if eventName == "bailando.renameGroup" then
       local payload = eventPayload as RenameLineGroupPayload
       if payload.newName == nil or payload.groupId == nil then
-        debugPrint("New group name or groupd id not provided!")
+        debugPrint("New group name or group id not provided!")
         return
       end
       local lineGroupRepository = getRepository(state)
 
       lineGroupRepository:renameGroup(payload.groupId, payload.newName)
+      state:set(lineGroupRepository)
+
+      return
+    end
+
+    if eventName == "bailando.deleteGroup" then
+      local payload = eventPayload as DeleteGroupPayload
+      if payload.groupId == nil then
+        debugPrint("Group id not provided!")
+        return
+      end
+      local lineGroupRepository = getRepository(state)
+
+      lineGroupRepository:deleteGroup(payload.groupId)
       state:set(lineGroupRepository)
 
       return
