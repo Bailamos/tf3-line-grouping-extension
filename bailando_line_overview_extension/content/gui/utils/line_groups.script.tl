@@ -5,6 +5,7 @@ local record LineGroupRepository
   addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
   renameGroup: function(this: LineGroupRepository, groupId: integer, newName: string): nil
   deleteGroup: function(this: LineGroupRepository, groupId: integer): nil
+  removeLineFromGroup: function(this: LineGroupRepository, groupId: integer, line: integer): nil
 end
 
 function LineGroupRepository:new(): LineGroupRepository
@@ -30,6 +31,15 @@ function LineGroupRepository:deleteGroup(groupId: integer): nil
   self.lineGroups[groupId] = nil
 end
 
+function LineGroupRepository:removeLineFromGroup(groupId: integer, lineToRemove: integer): nil
+  for current, line in ipairs(self.lineGroups[groupId].lines) do
+    if line == lineToRemove then
+      table.remove(self.lineGroups[groupId].lines, current)
+      return
+    end
+  end
+end
+
 local record AddLineToGroupPayload
   lines: {integer}
   groupName: string
@@ -42,6 +52,11 @@ end
 
 local record DeleteGroupPayload
   groupId: integer
+end
+
+local record RemoveLineFromGroupPayload
+  groupId: integer
+  lineId: integer
 end
 
 local function getRepository(state: GameScriptState<LineGroupRepository>): LineGroupRepository
@@ -72,6 +87,7 @@ local script: GameScript<LineGroupRepository> = {
       state:subscribeToEvent("bailando.renameGroup")
     end
     state:subscribeToEvent("bailando.deleteGroup")
+    state:subscribeToEvent("bailando.removeLineFromGroup")
   end,
   handleEvent = function(
     _userParams: table,
@@ -135,6 +151,20 @@ local script: GameScript<LineGroupRepository> = {
       local lineGroupRepository = getRepository(state)
 
       lineGroupRepository:deleteGroup(payload.groupId)
+      state:set(lineGroupRepository)
+
+      return
+    end
+
+    if eventName == "bailando.removeLineFromGroup" then
+      local payload = eventPayload as RemoveLineFromGroupPayload
+      if payload.groupId == nil then
+        debugPrint("Group id not provided!")
+        return
+      end
+      local lineGroupRepository = getRepository(state)
+
+      lineGroupRepository:removeLineFromGroup(payload.groupId, payload.lineId)
       state:set(lineGroupRepository)
 
       return

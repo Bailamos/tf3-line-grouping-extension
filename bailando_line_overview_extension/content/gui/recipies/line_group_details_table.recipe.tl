@@ -6,20 +6,7 @@ local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/
 
 local RemoveLineFromGroupButton = react.RegisterRecipe(
   "RemoveLineFromGroupButton",
-  function(): TreeNodeId
-    -- local deleteGroup = function()
-    --   if selectedGroupIdState:old() == groupId then
-    --     selectedGroupIdState:set(-1)
-    --     selectGroupLines(-1, lineManagerStateRef)
-    --   end
-
-    --   api.cmd.sendCommand(
-    --     api.cmd.makeScriptingSendEventCmd(
-    --       "", "bailando.lineManagerExtension", "bailando.deleteGroup", {groupId = groupId}
-    --     )
-    --   )
-    -- end
-
+  function(groupIdState: ReactStateT<integer>, lineId: integer): TreeNodeId
     return builtin.FloatingLayout(
       {
         children = {
@@ -34,7 +21,16 @@ local RemoveLineFromGroupButton = react.RegisterRecipe(
                   scaling = builtin.type.ImageViewScaling.AutoFit,
                 }
               ),
-              onClick = function() debugPrint("Clicked!") end,
+              onClick = function()
+                api.cmd.sendCommand(
+                  api.cmd.makeScriptingSendEventCmd(
+                    "",
+                    "bailando.lineManagerExtension",
+                    "bailando.removeLineFromGroup",
+                    {groupId = groupIdState:old(), lineId = lineId}
+                  )
+                )
+              end,
             }
           ),
         },
@@ -43,13 +39,13 @@ local RemoveLineFromGroupButton = react.RegisterRecipe(
   end
 )
 
-local record LineGroupRepository
+local record LineGroupDetailsCellParams
   selectedGroupIdState: ReactStateT<integer>
 end
 
 local LineGroupDetailsCell = react.RegisterRecipe(
   "LineGroupDetailsCell",
-  function(params: Builtin.TableCellParamT<LineGroupRepository>): TreeNodeId
+  function(params: Builtin.TableCellParamT<LineGroupDetailsCellParams>): TreeNodeId
     local lineName: ReactStateT<string> = engine_react_util.useStepState(
       function(): string
         local lineName = api.engine.util.getEntityName(params.rowKey) or ""
@@ -71,7 +67,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
             }
           ),
           builtin.TextView({text = lineName:old()}),
-          RemoveLineFromGroupButton(),
+          RemoveLineFromGroupButton(params.userParam.selectedGroupIdState, params.rowKey),
         },
       }
     )
@@ -127,6 +123,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               fnUserFilter = filterLinesForSelectedGroup,
+              userParam = {selectedGroupIdState = selectedGroupIdState},
             }
           ),
         },
