@@ -5,6 +5,34 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 
+local function selectGroupLines(selectedGroupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): nil
+  local groupLines: {integer: boolean} = {}
+  for _, lineId in ipairs(lineGroupsUtil.getLineIdsForGroup(selectedGroupId)) do
+    groupLines[lineId] = true
+  end
+
+  local selected: {EntityUtil.EntityAndRevision} = {}
+  local unselected: {EntityUtil.EntityAndRevision} = {}
+  for _, lineId in ipairs(api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())) do
+    local line = entity_util.makeEntityAndRevision(lineId)
+    if groupLines[lineId] then
+      selected[#selected + 1] = line
+    else
+      unselected[#unselected + 1] = line
+    end
+  end
+
+  local state = lineManagerStateRef:get()
+  lineManagerStateRef:set(
+    {
+      lineListEntitiesSelected = selected,
+      lineListEntitiesUnselected = unselected,
+      depotListEntitiesSelected = state.depotListEntitiesSelected,
+      depotListEntitiesUnselected = state.depotListEntitiesUnselected,
+    }
+  )
+end
+
 local LineGroupNameField = react.RegisterRecipe(
   "LineGroupNameField",
   function(groupId: integer, lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
@@ -81,40 +109,53 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
   end
 )
 
+local DeleteLineGroupButton = react.RegisterRecipe(
+  "DeleteLineGroupButton",
+  function(
+    groupId: integer, selectedGroupIdState: ReactStateT<integer>, lineManagerStateRef: ReactRefT<LineManagerState>
+  ): TreeNodeId
+    local deleteGroup = function()
+      if selectedGroupIdState:old() == groupId then
+        selectedGroupIdState:set(-1)
+        selectGroupLines(-1, lineManagerStateRef)
+      end
+
+      api.cmd.sendCommand(
+        api.cmd.makeScriptingSendEventCmd(
+          "", "bailando.lineManagerExtension", "bailando.deleteGroup", {groupId = groupId}
+        )
+      )
+    end
+
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              meta = {
+                tooltip = "Delete group",
+              },
+              content = builtin.ImageView(
+                {
+                  path = "::/gui/line_vehicle_mgmt/icons/symbol_trash_bin_20.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = deleteGroup,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   "ToggleSelectGroupCheckbox",
   function(
     selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
   ): TreeNodeId
     local selectedGroupIdMirror = react.useMirrorState(selectedGroupIdState)
-
-    local selectGroupLines = function(selectedGroupId: integer): nil
-      local groupLines: {integer: boolean} = {}
-      for _, lineId in ipairs(lineGroupsUtil.getLineIdsForGroup(selectedGroupId)) do
-        groupLines[lineId] = true
-      end
-
-      local selected: {EntityUtil.EntityAndRevision} = {}
-      local unselected: {EntityUtil.EntityAndRevision} = {}
-      for _, lineId in ipairs(api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())) do
-        local line = entity_util.makeEntityAndRevision(lineId)
-        if groupLines[lineId] then
-          selected[#selected + 1] = line
-        else
-          unselected[#unselected + 1] = line
-        end
-      end
-
-      local state = lineManagerStateRef:get()
-      lineManagerStateRef:set(
-        {
-          lineListEntitiesSelected = selected,
-          lineListEntitiesUnselected = unselected,
-          depotListEntitiesSelected = state.depotListEntitiesSelected,
-          depotListEntitiesUnselected = state.depotListEntitiesUnselected,
-        }
-      )
-    end
 
     local lineCheckbox = builtin.CheckBox(
       {
@@ -124,10 +165,10 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
         onValueChange = function(value: integer)
           if value == 1 then
             selectedGroupIdState:set(groupId)
-            selectGroupLines(groupId)
+            selectGroupLines(groupId, lineManagerStateRef)
           else
             selectedGroupIdState:set(-1)
-            selectGroupLines(-1)
+            selectGroupLines(-1, lineManagerStateRef)
           end
         end,
         value = selectedGroupIdMirror:old() == groupId and 1 or 0,
@@ -150,14 +191,14 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
-local record LineGroupRepository
+local record LineGroupCellParams
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
 end
 
 local LineGroupCell = react.RegisterRecipe(
   "LineGroupCell",
-  function(params: Builtin.TableCellParamT<LineGroupRepository>): TreeNodeId
+  function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
     local groupId = params.rowKey
     local userParams = params.userParam
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
@@ -183,6 +224,7 @@ local LineGroupCell = react.RegisterRecipe(
           ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
           LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
           ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
+          DeleteLineGroupButton(groupId, userParams.selectedGroupIdState, userParams.lineManagerStateRef),
         },
       }
     )
@@ -220,7 +262,10 @@ local LineGroupsTable = react.RegisterRecipe(
               scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
-              userParam = {selectedGroupIdState = selectedGroupIdState, lineManagerStateRef = lineManagerStateRef},
+              userParam = {
+                selectedGroupIdState = selectedGroupIdState,
+                lineManagerStateRef = lineManagerStateRef,
+              },
             }
           ),
         },

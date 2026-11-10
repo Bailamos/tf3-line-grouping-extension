@@ -19,14 +19,16 @@ function data()
         padding = { 0, 1, 0, 1 },
     })
 
-    -- Reserve the same space for every rename button, regardless of name length.
-    a("R::ToggleEditGroupNameButton", {
+    -- Reserve equal space for edit and delete buttons, regardless of name length.
+    a([[R::ToggleEditGroupNameButton,
+        R::DeleteLineGroupButton]], {
         size = { 24, 24 },
         minSize = { 24, 24 },
         maxSize = { 24, 24 },
     })
 
-    a("R::ToggleEditGroupNameButton Button", {
+    a([[R::ToggleEditGroupNameButton Button,
+        R::DeleteLineGroupButton Button]], {
         visibility = "hidden",
         size = { 24, 24 },
         minSize = { 24, 24 },
@@ -35,11 +37,13 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
-    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button", {
+    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button,
+        R::LineGroupCell:hover R::DeleteLineGroupButton Button]], {
         visibility = "visible",
     })
 
-    a("R::ToggleEditGroupNameButton ImageView", {
+    a([[R::ToggleEditGroupNameButton ImageView,
+        R::DeleteLineGroupButton ImageView]], {
         size = { 16, 16 },
         minSize = { 16, 16 },
         maxSize = { 16, 16 },
@@ -51,7 +55,10 @@ function data()
 
     a([[R::ToggleEditGroupNameButton Button,
         R::ToggleEditGroupNameButton Button:hover,
-        R::ToggleEditGroupNameButton Button:active]], {
+        R::ToggleEditGroupNameButton Button:active,
+        R::DeleteLineGroupButton Button,
+        R::DeleteLineGroupButton Button:hover,
+        R::DeleteLineGroupButton Button:active]], {
         backgroundImage1 = { fileName = "" },
         backgroundImage2 = { fileName = "" },
         backgroundColor = colors.Invisible,
@@ -61,11 +68,13 @@ function data()
         borderColor = colors.Invisible,
     })
 
-    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover", {
+    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover,
+        R::LineGroupCell:hover R::DeleteLineGroupButton Button:hover]], {
         backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
     })
 
-    a("R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:active", {
+    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:active,
+        R::LineGroupCell:hover R::DeleteLineGroupButton Button:active]], {
         backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
     })
 
