@@ -79,7 +79,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
         return false
       end
 
-      local linesForSelectedGroup = lineGroupsUtil.getLinesForGroup(selectedGroup)
+      local linesForSelectedGroup = lineGroupsUtil.getLineIdsForGroup(selectedGroup)
 
       for _, lineId in ipairs(linesForSelectedGroup) do
         if lineId == key then

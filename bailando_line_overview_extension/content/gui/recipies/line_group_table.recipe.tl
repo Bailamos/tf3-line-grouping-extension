@@ -9,7 +9,7 @@ local LineGroupNameField = react.RegisterRecipe(
   "LineGroupNameField",
   function(groupId: integer, lineGroupNameEditModeEnabled: ReactStateT<boolean>): TreeNodeId
     local makeNameState = function(): string
-      local groupName = lineGroupsUtil.getGroupNameById(groupId)
+      local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
       return groupName
     end
 
@@ -90,7 +90,7 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
 
     local selectGroupLines = function(selectedGroupId: integer): nil
       local groupLines: {integer: boolean} = {}
-      for _, lineId in ipairs(lineGroupsUtil.getLinesForGroup(selectedGroupId)) do
+      for _, lineId in ipairs(lineGroupsUtil.getLineIdsForGroup(selectedGroupId)) do
         groupLines[lineId] = true
       end
 
@@ -194,7 +194,7 @@ local LineGroupsTable = react.RegisterRecipe(
   function(selectedGroupIdState: ReactStateT<integer>, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
-        local allPlayerGroups = lineGroupsUtil.getGroups()
+        local allPlayerGroups = lineGroupsUtil.getAllLineGroupsIds()
 
         return allPlayerGroups
       end
