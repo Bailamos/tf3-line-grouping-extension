@@ -1,38 +1,12 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
-local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 
-local function selectGroupLines(selectedGroupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): nil
-  local groupLines: {integer: boolean} = {}
-  for _, lineId in ipairs(lineGroupsUtil.getLineIdsForGroup(selectedGroupId)) do
-    groupLines[lineId] = true
-  end
-
-  local selected: {EntityUtil.EntityAndRevision} = {}
-  local unselected: {EntityUtil.EntityAndRevision} = {}
-  for _, lineId in ipairs(api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())) do
-    local line = entity_util.makeEntityAndRevision(lineId)
-    if groupLines[lineId] then
-      selected[#selected + 1] = line
-    else
-      unselected[#unselected + 1] = line
-    end
-  end
-
-  local state = lineManagerStateRef:get()
-  lineManagerStateRef:set(
-    {
-      lineListEntitiesSelected = selected,
-      lineListEntitiesUnselected = unselected,
-      depotListEntitiesSelected = state.depotListEntitiesSelected,
-      depotListEntitiesUnselected = state.depotListEntitiesUnselected,
-    }
-  )
-end
+local lineSelectionUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_selection.util.tl")
+  as LineSelectionUtil
 
 local LineGroupNameField = react.RegisterRecipe(
   "LineGroupNameField",
@@ -121,7 +95,7 @@ local DeleteLineGroupButton = react.RegisterRecipe(
     local deleteGroup = function()
       if selectedGroupIdState:old() == groupId then
         selectedGroupIdState:set(-1)
-        selectGroupLines(-1, lineManagerStateRef)
+        lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
       end
 
       api.cmd.sendCommand(
@@ -188,10 +162,10 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
         onValueChange = function(value: integer)
           if value == 1 then
             selectedGroupIdState:set(groupId)
-            selectGroupLines(groupId, lineManagerStateRef)
+            lineSelectionUtil.selectGroupLines(groupId, lineManagerStateRef)
           else
             selectedGroupIdState:set(-1)
-            selectGroupLines(-1, lineManagerStateRef)
+            lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
           end
         end,
         value = selectedGroupIdMirror:old() == groupId and 1 or 0,
