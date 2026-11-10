@@ -40,7 +40,7 @@ local LineGroupStatChart = react.RegisterRecipe(
     )
 
     local lineGroupAccountChart = lineGroupAccountChartState:old()
-
+    local isLineGroupChartEmpty = lineGroupAccountChart.numPotentialGroups == 0
     local chart = builtin.Chart(
       {
         meta = {
@@ -61,28 +61,29 @@ local LineGroupStatChart = react.RegisterRecipe(
         xAxisMax = 6,
         yAxisMin = 0,
         yAxisMax = math.max(table.unpack(lineGroupAccountChart.yMarkers)),
-        series = {
-          builtin.Series(
-            {
-              label = "Profit",
-              type = "BAR",
-              color = color_util.toVec4(defaultColors.Positive),
-              lineWidth = 10.0,
-              xValues = lineGroupAccountChart.series[1][1],
-              yValues = lineGroupAccountChart.series[1][2],
-            }
-          ),
-          builtin.Series(
-            {
-              label = "Running Costs",
-              type = "BAR",
-              color = color_util.toVec4(defaultColors.Negative),
-              lineWidth = 10.0,
-              xValues = lineGroupAccountChart.series[2][1],
-              yValues = lineGroupAccountChart.series[2][2],
-            }
-          ),
-        },
+        series = isLineGroupChartEmpty and {}
+          or {
+            builtin.Series(
+              {
+                label = "Profit",
+                type = "BAR",
+                color = color_util.toVec4(defaultColors.Positive),
+                lineWidth = 10.0,
+                xValues = lineGroupAccountChart.series[1][1],
+                yValues = lineGroupAccountChart.series[1][2],
+              }
+            ),
+            builtin.Series(
+              {
+                label = "Running Costs",
+                type = "BAR",
+                color = color_util.toVec4(defaultColors.Negative),
+                lineWidth = 10.0,
+                xValues = lineGroupAccountChart.series[2][1],
+                yValues = lineGroupAccountChart.series[2][2],
+              }
+            ),
+          },
       }
     )
 
