@@ -22,15 +22,6 @@ local CreateLineGroupButton = react.RegisterRecipe(
           {lines = selectedLineIds, groupName = "TMP"}
         )
       )
-      -- local toolParam = params.toolParam
-      -- toolParam.lineManagerStateRef:set(
-      --   {
-      --     lineListEntitiesSelected = {},
-      --     lineListEntitiesUnselected = {},
-      --     depotListEntitiesSelected = {},
-      --     depotListEntitiesUnselected = {},
-      --   }
-      -- )
     end
 
     return builtin.BoxLayout(

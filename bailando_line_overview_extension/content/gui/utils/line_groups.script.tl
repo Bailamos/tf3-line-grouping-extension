@@ -59,8 +59,8 @@ local script: GameScript<LineGroupRepository> = {
     if not state:hasEventSubscriptions() then
       state:subscribeToEvent("bailando.assignLineToGroup")
       state:subscribeToEvent("bailando.clearAllGroups")
+      state:subscribeToEvent("bailando.renameGroup")
     end
-    state:subscribeToEvent("bailando.renameGroup")
   end,
   handleEvent = function(
     _userParams: table,
