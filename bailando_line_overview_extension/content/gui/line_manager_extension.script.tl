@@ -17,6 +17,10 @@ local ClearLineGroupsButton = ug_require(
   "bailando_line_overview_extension::/gui/recipies/clear_line_groups_button.recipe.tl"
 ) as Recipe<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>>
 
+local AssignLineToGroupButton = ug_require(
+  "bailando_line_overview_extension::/gui/recipies/assign_line_to_group_button.recipe.tl"
+) as Recipe2<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>, ReactStateT<integer>>
+
 local ManagerContentReplacement = react.RegisterRecipe(
   "LineOverviewManagerContentReplacement",
   function(params: ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>): TreeNodeId
@@ -54,36 +58,31 @@ local ManagerContentReplacement = react.RegisterRecipe(
               ),
             }
           ),
-          builtin.Component(
+          builtin.FloatingLayout(
             {
-              layout = builtin.BoxLayout(
-                {
-                  orientation = builtin.type.Orientation.Vertical,
-                  children = {
-                    react.CallOriginalRecipe(manager_window.ManagerWindowContent, params),
-                    builtin.BoxLayout(
+              children = {
+                builtin.FloatingLayoutChild(
+                  {
+                    item = react.CallOriginalRecipe(manager_window.ManagerWindowContent, params),
+                  }
+                ),
+                builtin.FloatingLayoutChild(
+                  {
+                    h = 0.68,
+                    v = 0.056,
+                    overflowMode = builtin.type.FloatingLayoutOverflowMode.Overflow,
+                    item = builtin.BoxLayout(
                       {
                         orientation = builtin.type.Orientation.Horizontal,
                         children = {
-                          ClearLineGroupsButton(),
+                          AssignLineToGroupButton(params, selectedGroupId),
                           CreateLineGroupButton(params),
                         },
                       }
                     ),
-                    builtin.Component(
-                      {
-                        meta = {
-                          styleSheet = styleutil.makeStyle(
-                            {
-                              size = {0, 12},
-                            }
-                          ),
-                        },
-                      }
-                    ),
-                  },
-                }
-              ),
+                  }
+                ),
+              },
             }
           ),
         },
