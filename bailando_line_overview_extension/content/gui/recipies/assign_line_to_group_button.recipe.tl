@@ -3,10 +3,30 @@ local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local AssignLineToGroupButton = react.RegisterRecipe(
   "AssignLineToGroupButton",
   function(
-    _params: ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>,
+    params: ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>,
     selectedGroupIdState: ReactStateT<integer>
   ): TreeNodeId
     local selectedGroupIdMirror = react.useMirrorState(selectedGroupIdState)
+
+    local addLinesToGroup = function()
+      local state = params.toolParam.lineManagerStateRef:get()
+      local selectedLines = state.lineListEntitiesSelected
+      local selectedLineIds = {}
+
+      for i, lineEntity in ipairs(selectedLines) do
+        selectedLineIds[i] = lineEntity.entity
+      end
+
+      api.cmd.sendCommand(
+        api.cmd.makeScriptingSendEventCmd(
+          "",
+          "bailando.lineManagerExtension",
+          "bailando.addLinesToGroup",
+          {lineIds = selectedLineIds, groupId = selectedGroupIdMirror:old()}
+        )
+      )
+    end
+
     return builtin.FloatingLayout(
       {
         children = {
@@ -30,6 +50,7 @@ local AssignLineToGroupButton = react.RegisterRecipe(
                   },
                 }
               ),
+              onClick = addLinesToGroup,
             }
           ),
         },
