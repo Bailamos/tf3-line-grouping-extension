@@ -214,7 +214,7 @@ local LineGroupCell = react.RegisterRecipe(
     local groupIdState: ReactStateT<integer> = react.useState(groupId)
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
     local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
-    local isGroupExpanded: ReactStateT<boolean> = react.useState(true)
+    local isGroupExpanded: ReactStateT<boolean> = react.useState(false)
 
     react.onMouseEvent(
       function(evt: Gui.Mouse.Event): boolean
