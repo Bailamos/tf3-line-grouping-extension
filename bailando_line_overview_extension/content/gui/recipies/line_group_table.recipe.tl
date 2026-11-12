@@ -7,9 +7,6 @@ local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_ut
 local LineGroupDetailsTable = ug_require(
   "bailando_line_overview_extension::/gui/recipies/line_group_details_table.recipe.tl"
 ) as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
-local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
-local color_util = ug_require("::/gui/main/color_util.tl") as ColorUtil
-local defaultColors = api.gui.genericRep.findAndGet("::/gui/main/default_colors.gres").data as DefaultColors
 local lineSelectionUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 
@@ -30,11 +27,6 @@ local LineCountField = react.RegisterRecipe(
               item = builtin.TextView(
                 {
                   text = "Lines: " .. groupSize:old(),
-                  meta = {
-                    styleSheet = styleutil.makeStyle(
-                      {color = color_util.toVec4(defaultColors.NeutralLight), padding = {0, 4, 0, 0}}
-                    ),
-                  },
                 }
               ),
             }

@@ -82,6 +82,11 @@ function data()
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
 
+    a("R::LineGroupCell R::LineCountField TextView", {
+        color = colors.NeutralLight,
+        padding = { 0, 4, 0, 0 },
+    })
+
     a("R::LineGroupCell", {
         borderWidth = { 0, 0, 1, 0 },
         borderColor = colors.BaseVeryLight,
