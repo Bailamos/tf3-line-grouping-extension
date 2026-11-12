@@ -258,7 +258,9 @@ local LineGroupCell = react.RegisterRecipe(
           {
             builtin.Component(
               {
-                meta = {class = "line-group-header"},
+                meta = {
+                  class = "line-group-header" .. (lineGroupNameEditModeEnabled:old() and ", editing" or ""),
+                },
                 layout = builtin.BoxLayout(
                   {
                     orientation = builtin.type.Orientation.Horizontal,

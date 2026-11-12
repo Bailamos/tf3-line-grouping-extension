@@ -169,5 +169,17 @@ function data()
         visibility = "none",
     })
 
+    -- Keep the header's available width stable throughout renaming.
+    a("R::LineGroupCell R::Component!line-group-header!editing R::LineCountField", {
+        visibility = "none",
+    })
+
+    a([[R::LineGroupCell R::Component!line-group-header!editing R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::Component!line-group-header!editing R::DeleteLineGroupButton,
+        R::LineGroupCell R::Component!line-group-header!editing R::ToggleEditGroupNameButton Button,
+        R::LineGroupCell R::Component!line-group-header!editing R::DeleteLineGroupButton Button]], {
+        visibility = "visible",
+    })
+
     return result
 end
