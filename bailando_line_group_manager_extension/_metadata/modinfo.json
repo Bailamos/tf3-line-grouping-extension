@@ -1,11 +1,11 @@
 
 {
-  "name": "Line Overview Extension",
+  "name": "Line Group Manager Extension",
   "summary": "Organize transport lines into groups and monitor their combined performance and statistics.",
   "description": "Enhance line management with custom line groups and aggregated statistics.\n\nFeatures:\n- Organize multiple transport lines into custom groups.\n- View combined statistics for all lines within a group.\n- Monitor the overall performance of related lines.\n- Simplify the management of complex transport networks.",
   "localization": {
     "en": {
-      "name": "Line Overview Extension",
+      "name": "Line Group Manager Extension",
       "summary": "Organize transport lines into groups and monitor their combined performance and statistics.",
       "description": "Enhance line management with custom line groups and aggregated statistics.\n\nFeatures:\n- Organize multiple transport lines into custom groups.\n- View combined statistics for all lines within a group.\n- Monitor the overall performance of related lines.\n- Simplify the management of complex transport networks."
     },

@@ -1,4 +1,4 @@
-local util = require("bailando_line_overview_extension.content.gui.utils.balance_chart_util")
+local util = require("bailando_line_group_manager_extension.content.gui.utils.balance_chart_util")
 
 local assertions = require("luassert")
 

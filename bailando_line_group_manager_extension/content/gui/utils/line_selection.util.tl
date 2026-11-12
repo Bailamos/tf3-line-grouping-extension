@@ -1,5 +1,5 @@
 local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
-local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 
 local function selectGroupLines(selectedGroupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): nil
   local groupLines: {integer: boolean} = {}
