@@ -38,7 +38,7 @@ local CreateLineGroupButton = react.RegisterRecipe(
           builtin.Button(
             {
               meta = {
-                class = "primary, fixed-size-button, btn-new-line",
+                class = "primary, fixed-size-button, btn-new-line", tooltip = "Create new group out of selected lines"
               },
               content = builtin.BoxLayout(
                 {
@@ -48,11 +48,6 @@ local CreateLineGroupButton = react.RegisterRecipe(
                       {
                         path = "bailando_line_overview_extension::/gui/icons/line_group_plus.tga",
                         scaling = builtin.type.ImageViewScaling.AutoFit,
-                      }
-                    ),
-                    builtin.TextView(
-                      {
-                        text = "Group selected lines",
                       }
                     ),
                   },

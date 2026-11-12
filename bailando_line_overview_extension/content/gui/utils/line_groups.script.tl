@@ -3,6 +3,7 @@ local record LineGroupRepository
   lineGroups: {integer: LineGroup}
 
   addLineToGroup: function(this: LineGroupRepository, lines: {integer}): nil
+  addLinesToGroup: function(this: LineGroupRepository, groupId: integer, lines: {integer}): nil
   renameGroup: function(this: LineGroupRepository, groupId: integer, newName: string): nil
   deleteGroup: function(this: LineGroupRepository, groupId: integer): nil
   removeLineFromGroup: function(this: LineGroupRepository, groupId: integer, line: integer): nil
@@ -21,6 +22,25 @@ end
 function LineGroupRepository:addLineToGroup(lines: {integer}): nil
   self.lineGroups[self.nextId] = {lines = lines}
   self.nextId = self.nextId + 1
+end
+
+function LineGroupRepository:addLinesToGroup(groupId: integer, lines: {integer}): nil
+  local group = self.lineGroups[groupId]
+  if group == nil then
+    return
+  end
+
+  local existingLines: {integer: boolean} = {}
+  for _, lineId in ipairs(group.lines) do
+    existingLines[lineId] = true
+  end
+
+  for _, lineId in ipairs(lines) do
+    if not existingLines[lineId] then
+      table.insert(group.lines, lineId)
+      existingLines[lineId] = true
+    end
+  end
 end
 
 function LineGroupRepository:renameGroup(groupId: integer, newName: string): nil
@@ -59,6 +79,11 @@ local record RemoveLineFromGroupPayload
   lineId: integer
 end
 
+local record AddLinesToGroupPayload
+  groupId: integer
+  lineIds: {integer}
+end
+
 local function getRepository(state: GameScriptState<LineGroupRepository>): LineGroupRepository
   local repository = state:get() or LineGroupRepository:new()
   if getmetatable(repository) == nil then
@@ -88,6 +113,7 @@ local script: GameScript<LineGroupRepository> = {
     end
     state:subscribeToEvent("bailando.deleteGroup")
     state:subscribeToEvent("bailando.removeLineFromGroup")
+    state:subscribeToEvent("bailando.addLinesToGroup")
   end,
   handleEvent = function(
     _userParams: table,
@@ -165,6 +191,20 @@ local script: GameScript<LineGroupRepository> = {
       local lineGroupRepository = getRepository(state)
 
       lineGroupRepository:removeLineFromGroup(payload.groupId, payload.lineId)
+      state:set(lineGroupRepository)
+
+      return
+    end
+
+    if eventName == "bailando.addLinesToGroup" then
+      local payload = eventPayload as AddLinesToGroupPayload
+      if payload.groupId == nil or payload.lineIds == nil then
+        debugPrint("Group id or line ids not provided!")
+        return
+      end
+      local lineGroupRepository = getRepository(state)
+
+      lineGroupRepository:addLinesToGroup(payload.groupId, payload.lineIds)
       state:set(lineGroupRepository)
 
       return
