@@ -34,6 +34,20 @@ function data()
         padding = { 0, 1, 0, 1 },
     })
 
+    a("R::LineGroupCell R::Component!line-group-header:hover R::LineCountField", {
+        visibility = "none",
+    })
+
+    a([[R::LineGroupCell R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::DeleteLineGroupButton]], {
+        visibility = "none",
+    })
+
+    a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton]], {
+        visibility = "visible",
+    })
+
     -- Reserve equal space for edit and delete buttons, regardless of name length.
     a([[R::ToggleEditGroupNameButton,
         R::DeleteLineGroupButton]], {
@@ -52,8 +66,8 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
-    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button,
-        R::LineGroupCell:hover R::DeleteLineGroupButton Button]], {
+    a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button,
+        R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button]], {
         visibility = "visible",
     })
 
@@ -67,6 +81,11 @@ function data()
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+
+    a("R::LineGroupCell R::LineCountField TextView", {
+        color = colors.NeutralLight,
+        padding = { 0, 4, 0, 0 },
+    })
 
     a("R::LineGroupCell", {
         borderWidth = { 0, 0, 1, 0 },
@@ -92,13 +111,13 @@ function data()
     })
 
     a([[R::LineGroupCell Button!line-group-expand-button:hover,
-        R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover,
-        R::LineGroupCell:hover R::DeleteLineGroupButton Button:hover]], {
+        R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button:hover,
+        R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button:hover]], {
         backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
     })
 
-    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:active,
-        R::LineGroupCell:hover R::DeleteLineGroupButton Button:active]], {
+    a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button:active,
+        R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button:active]], {
         backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
     })
 
@@ -136,21 +155,18 @@ function data()
         padding = { 8, 8, 8, 8 },
     })
 
-    local transparency = api.gui.genericRep.get(
-        api.gui.genericRep.find("::/gui/main/transparency.gres")
-    ).data
-
     a([[R::LineGroupsTable R::LineGroupCell,
         R::LineGroupsTable R::LineGroupCell!highlight,
-        R::LineGroupsTable R::LineGroupCell BoxLayout!line-group-header]], {
+        R::LineGroupsTable R::LineGroupCell R::Component!line-group-header]], {
         backgroundColor = { 48 / 255, 57 / 255, 67 / 255, 1 },
     })
 
-    a("R::LineGroupCell:hover", {
-        backgroundColor = color_util.withTransparencyRaw(
-            colors.NeutralLight,
-            transparency.VeryHigh
-        ),
+    a("R::LineGroupsTable R::LineGroupCell R::Component!line-group-header:hover", {
+        backgroundColor = { 53 / 255, 65 / 255, 75 / 255, 1 }, -- #35414B
+    })
+
+    a("R::LineGroupCell R::Component!line-group-header:hover R::LineCountField", {
+        visibility = "none",
     })
 
     return result

@@ -7,9 +7,35 @@ local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_ut
 local LineGroupDetailsTable = ug_require(
   "bailando_line_overview_extension::/gui/recipies/line_group_details_table.recipe.tl"
 ) as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
-
 local lineSelectionUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+
+local LineCountField = react.RegisterRecipe(
+  "LineCountField",
+  function(groupId: integer): TreeNodeId
+    local groupSize: ReactStateT<integer> = engine_react_util.useStepState(
+      function(): integer return lineGroupsUtil.getLineGroupSize(groupId) end
+    )
+
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.FloatingLayoutChild(
+            {
+              h = 1,
+              v = 0.5,
+              item = builtin.TextView(
+                {
+                  text = "Lines: " .. groupSize:old(),
+                }
+              ),
+            }
+          ),
+        },
+      }
+    )
+  end
+)
 
 local LineGroupNameField = react.RegisterRecipe(
   "LineGroupNameField",
@@ -193,13 +219,6 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
-local LineCell = react.RegisterRecipe(
-  "LineGroupInlineLineCell",
-  function(params: Builtin.TableCellParam): TreeNodeId
-    return builtin.FloatingLayout({children = {builtin.TextView({text = "test"})}})
-  end
-)
-
 local record LineGroupCellParams
   feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
@@ -237,40 +256,46 @@ local LineGroupCell = react.RegisterRecipe(
         },
         children = (
           {
-            builtin.BoxLayout(
+            builtin.Component(
               {
                 meta = {class = "line-group-header"},
-                orientation = builtin.type.Orientation.Horizontal,
-                children = {
-                  builtin.Button(
-                    {
-                      meta = {class = "line-group-expand-button"},
-                      content = builtin.ImageView(
+                layout = builtin.BoxLayout(
+                  {
+                    orientation = builtin.type.Orientation.Horizontal,
+                    children = {
+                      builtin.Button(
                         {
-                          meta = {class = "line-group-expand-indicator"},
-                          path = isGroupExpanded:old() and "::/gui/menu/icons/chevron_down.tga"
-                            or "::/gui/menu/icons/chevron_right.tga",
-                          scaling = builtin.type.ImageViewScaling.AutoFit,
+                          meta = {class = "line-group-expand-button"},
+                          content = builtin.ImageView(
+                            {
+                              meta = {class = "line-group-expand-indicator"},
+                              path = isGroupExpanded:old() and "::/gui/menu/icons/chevron_down.tga"
+                                or "::/gui/menu/icons/chevron_right.tga",
+                              scaling = builtin.type.ImageViewScaling.AutoFit,
+                            }
+                          ),
+                          onClick = function()
+                            local isExpanded = isGroupExpanded:old()
+                            isGroupExpanded:set(not isExpanded)
+                          end,
                         }
                       ),
-                      onClick = function()
-                        local isExpanded = isGroupExpanded:old()
-                        isGroupExpanded:set(not isExpanded)
-                      end,
-                    }
-                  ),
-                  ToggleSelectGroupCheckbox(
-                    userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef
-                  ),
-                  LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
-                  ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
-                  DeleteLineGroupButton(
-                    groupId,
-                    userParams.selectedGroupIdState,
-                    userParams.lineManagerStateRef,
-                    userParams.feedbackViewerRef
-                  ),
-                },
+                      ToggleSelectGroupCheckbox(
+                        userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef
+                      ),
+                      LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
+                      builtin.Component({meta = {class = "horizontal-spacer"}}),
+                      ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
+                      DeleteLineGroupButton(
+                        groupId,
+                        userParams.selectedGroupIdState,
+                        userParams.lineManagerStateRef,
+                        userParams.feedbackViewerRef
+                      ),
+                      LineCountField(groupId),
+                    },
+                  }
+                ),
               }
             ),
             isGroupExpanded:old() and LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef) or nil,
