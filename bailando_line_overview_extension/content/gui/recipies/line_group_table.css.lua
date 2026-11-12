@@ -68,6 +68,11 @@ function data()
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
 
+    a("R::LineGroupCell", {
+        borderWidth = { 0, 0, 1, 0 },
+        borderColor = colors.BaseVeryLight,
+    })
+
     a([[R::LineGroupCell Button!line-group-expand-button,
         R::LineGroupCell Button!line-group-expand-button:hover,
         R::LineGroupCell Button!line-group-expand-button:active,
@@ -134,6 +139,12 @@ function data()
     local transparency = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/transparency.gres")
     ).data
+
+    a([[R::LineGroupsTable R::LineGroupCell,
+        R::LineGroupsTable R::LineGroupCell!highlight,
+        R::LineGroupsTable R::LineGroupCell BoxLayout!line-group-header]], {
+        backgroundColor = { 48 / 255, 57 / 255, 67 / 255, 1 },
+    })
 
     a("R::LineGroupCell:hover", {
         backgroundColor = color_util.withTransparencyRaw(

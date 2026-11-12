@@ -214,6 +214,7 @@ local LineGroupCell = react.RegisterRecipe(
     local groupIdState: ReactStateT<integer> = react.useState(groupId)
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
     local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
+    local isGroupExpanded: ReactStateT<boolean> = react.useState(true)
 
     react.onMouseEvent(
       function(evt: Gui.Mouse.Event): boolean
@@ -231,10 +232,14 @@ local LineGroupCell = react.RegisterRecipe(
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Vertical,
+        meta = {
+          class = isGroupExpanded:old() and "line-group-expanded" or "line-group-collapsed",
+        },
         children = (
           {
             builtin.BoxLayout(
               {
+                meta = {class = "line-group-header"},
                 orientation = builtin.type.Orientation.Horizontal,
                 children = {
                   builtin.Button(
@@ -243,10 +248,15 @@ local LineGroupCell = react.RegisterRecipe(
                       content = builtin.ImageView(
                         {
                           meta = {class = "line-group-expand-indicator"},
-                          path = "::/gui/menu/icons/chevron_down.tga",
+                          path = isGroupExpanded:old() and "::/gui/menu/icons/chevron_down.tga"
+                            or "::/gui/menu/icons/chevron_right.tga",
                           scaling = builtin.type.ImageViewScaling.AutoFit,
                         }
                       ),
+                      onClick = function()
+                        local isExpanded = isGroupExpanded:old()
+                        isGroupExpanded:set(not isExpanded)
+                      end,
                     }
                   ),
                   ToggleSelectGroupCheckbox(
@@ -263,7 +273,7 @@ local LineGroupCell = react.RegisterRecipe(
                 },
               }
             ),
-            LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef),
+            isGroupExpanded:old() and LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef) or nil,
           }
         ),
       }
@@ -300,7 +310,7 @@ local LineGroupsTable = react.RegisterRecipe(
                 ),
               },
               rowKeys = lineGroupTableState:old(),
-              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
+              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeeded,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               userParam = {
