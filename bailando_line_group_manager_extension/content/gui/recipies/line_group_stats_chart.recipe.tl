@@ -2,11 +2,11 @@ local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local color_util = ug_require("::/gui/main/color_util.tl") as ColorUtil
 local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
-local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local defaultColors = api.gui.genericRep.findAndGet("::/gui/main/default_colors.gres").data as DefaultColors
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
-local balanceChartUtil = ug_require("bailando_line_overview_extension::/gui/utils/balance_chart_util.tl")
+local balanceChartUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
 
 local LineGroupStatChart = react.RegisterRecipe(

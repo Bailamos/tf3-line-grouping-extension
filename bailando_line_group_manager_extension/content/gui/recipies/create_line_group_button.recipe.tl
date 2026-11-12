@@ -46,7 +46,7 @@ local CreateLineGroupButton = react.RegisterRecipe(
                   children = {
                     builtin.ImageView(
                       {
-                        path = "bailando_line_overview_extension::/gui/icons/line_group_plus.tga",
+                        path = "bailando_line_group_manager_extension::/gui/icons/line_group_plus.tga",
                         scaling = builtin.type.ImageViewScaling.AutoFit,
                       }
                     ),

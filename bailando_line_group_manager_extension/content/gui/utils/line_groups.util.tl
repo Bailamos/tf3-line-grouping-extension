@@ -1,6 +1,6 @@
 local function getAllLineGroups(): {integer: LineGroup}
   local entity = api.engine.system.gameScriptSystem.getEntityForGameScript(
-    "bailando_line_overview_extension::/gui/line_groups.gs"
+    "bailando_line_group_manager_extension::/gui/line_groups.gs"
   )
 
   if not entity or entity < 0 then

@@ -1,6 +1,6 @@
 # Transport Fever 3 mods
 
-This repository contains `bailando_line_overview_extension`, a mod that adds line group management to the original line manager.
+This repository contains `bailando_line_group_manager_extension`, a mod that adds line group management to the original line manager.
 
 ## Requirements
 
@@ -33,8 +33,8 @@ From the repository root:
 
 ```bash
 .rocks/bin/busted \
-  --helper=bailando_line_overview_extension/tests/helper.lua \
-  bailando_line_overview_extension/tests
+  --helper=bailando_line_group_manager_extension/tests/helper.lua \
+  bailando_line_group_manager_extension/tests
 ```
 
 The helper enables Teal's module loader so Lua tests can `require()` the mod's `.tl` utilities. Test files use Busted's default naming convention, `*_spec.lua`.
@@ -43,8 +43,8 @@ To run only one test suite:
 
 ```bash
 .rocks/bin/busted \
-  --helper=bailando_line_overview_extension/tests/helper.lua \
-  bailando_line_overview_extension/tests/balance_chart_spec.lua
+  --helper=bailando_line_group_manager_extension/tests/helper.lua \
+  bailando_line_group_manager_extension/tests/balance_chart_spec.lua
 ```
 
 ## Check Teal types
@@ -60,8 +60,8 @@ Then run, for example:
 
 ```bash
 .rocks/bin/tl check \
-  bailando_line_overview_extension/content/gui/utils/balance_chart_util.tl \
-  bailando_line_overview_extension/content/gui/recipies/line_group_stats_chart.recipe.tl
+  bailando_line_group_manager_extension/content/gui/utils/balance_chart_util.tl \
+  bailando_line_group_manager_extension/content/gui/recipies/line_group_stats_chart.recipe.tl
 ```
 
 Type checking is separate from Busted: the runtime Teal loader does not replace `tl check`.
