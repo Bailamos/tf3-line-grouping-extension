@@ -5,6 +5,21 @@ function data()
     local result = {}
     local a = ssu.makeAdder(result)
 
+    a("R::LineGroupCell Button!line-group-expand-button", {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+        padding = { 4, 4, 4, 4 },
+        margin = { 0, 0, 0, 0 },
+    })
+
+    a("R::LineGroupCell ImageView!line-group-expand-indicator", {
+        size = { 16, 16 },
+        minSize = { 16, 16 },
+        maxSize = { 16, 16 },
+        margin = { 0, 0, 0, 0 },
+    })
+
     a("R::LineGroupsTable Table::Header", {
         visibility = "none",
     })
@@ -53,7 +68,15 @@ function data()
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
 
-    a([[R::ToggleEditGroupNameButton Button,
+    a("R::LineGroupCell", {
+        borderWidth = { 0, 0, 1, 0 },
+        borderColor = colors.BaseVeryLight,
+    })
+
+    a([[R::LineGroupCell Button!line-group-expand-button,
+        R::LineGroupCell Button!line-group-expand-button:hover,
+        R::LineGroupCell Button!line-group-expand-button:active,
+        R::ToggleEditGroupNameButton Button,
         R::ToggleEditGroupNameButton Button:hover,
         R::ToggleEditGroupNameButton Button:active,
         R::DeleteLineGroupButton Button,
@@ -68,7 +91,8 @@ function data()
         borderColor = colors.Invisible,
     })
 
-    a([[R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover,
+    a([[R::LineGroupCell Button!line-group-expand-button:hover,
+        R::LineGroupCell:hover R::ToggleEditGroupNameButton Button:hover,
         R::LineGroupCell:hover R::DeleteLineGroupButton Button:hover]], {
         backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
     })
@@ -92,7 +116,7 @@ function data()
         backgroundColor1 = colors.BaseMedium,
         borderColor = colors.BaseVeryLight,
         padding = { 1, 1, 1, 1 },
-        size = { 400, 235 },
+        size = { 400, 480 },
         margin = { 0, 0, 0, 0 },
     })
 
@@ -115,6 +139,12 @@ function data()
     local transparency = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/transparency.gres")
     ).data
+
+    a([[R::LineGroupsTable R::LineGroupCell,
+        R::LineGroupsTable R::LineGroupCell!highlight,
+        R::LineGroupsTable R::LineGroupCell BoxLayout!line-group-header]], {
+        backgroundColor = { 48 / 255, 57 / 255, 67 / 255, 1 },
+    })
 
     a("R::LineGroupCell:hover", {
         backgroundColor = color_util.withTransparencyRaw(

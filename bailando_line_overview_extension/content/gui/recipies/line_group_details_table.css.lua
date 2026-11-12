@@ -86,9 +86,10 @@ function data()
             vertical = { 0, 6, 26, 32 },
         },
         backgroundColor1 = colors.BaseMedium,
-        borderColor = colors.BaseVeryLight,
-        padding = { 1, 1, 1, 1 },
-        size = { 400, 235 },
+        -- borderColor = colors.BaseVeryLight,
+        padding = { 0, 0, 0, 27 },
+        size = { 400, -1 },
+        maxSize = { 400, 100 },
         margin = { 0, 0, 0, 0 },
     })
 
@@ -101,6 +102,10 @@ function data()
             colors.NeutralLight,
             transparency.VeryHigh
         ),
+    })
+
+    a("R::LineGroupDetailsTable Table", {
+        margin = { 0, 0, 0, 0 },
     })
 
     return result

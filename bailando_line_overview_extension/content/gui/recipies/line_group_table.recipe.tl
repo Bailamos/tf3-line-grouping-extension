@@ -4,6 +4,9 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local lineGroupsUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
+local LineGroupDetailsTable = ug_require(
+  "bailando_line_overview_extension::/gui/recipies/line_group_details_table.recipe.tl"
+) as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
 
 local lineSelectionUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
@@ -190,6 +193,13 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
+local LineCell = react.RegisterRecipe(
+  "LineGroupInlineLineCell",
+  function(params: Builtin.TableCellParam): TreeNodeId
+    return builtin.FloatingLayout({children = {builtin.TextView({text = "test"})}})
+  end
+)
+
 local record LineGroupCellParams
   feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
@@ -201,8 +211,10 @@ local LineGroupCell = react.RegisterRecipe(
   function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
     local groupId = params.rowKey
     local userParams = params.userParam
+    local groupIdState: ReactStateT<integer> = react.useState(groupId)
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
     local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
+    local isGroupExpanded: ReactStateT<boolean> = react.useState(false)
 
     react.onMouseEvent(
       function(evt: Gui.Mouse.Event): boolean
@@ -219,15 +231,51 @@ local LineGroupCell = react.RegisterRecipe(
 
     return builtin.BoxLayout(
       {
-        orientation = builtin.type.Orientation.Horizontal,
-        children = {
-          ToggleSelectGroupCheckbox(userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef),
-          LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
-          ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
-          DeleteLineGroupButton(
-            groupId, userParams.selectedGroupIdState, userParams.lineManagerStateRef, userParams.feedbackViewerRef
-          ),
+        orientation = builtin.type.Orientation.Vertical,
+        meta = {
+          class = isGroupExpanded:old() and "line-group-expanded" or "line-group-collapsed",
         },
+        children = (
+          {
+            builtin.BoxLayout(
+              {
+                meta = {class = "line-group-header"},
+                orientation = builtin.type.Orientation.Horizontal,
+                children = {
+                  builtin.Button(
+                    {
+                      meta = {class = "line-group-expand-button"},
+                      content = builtin.ImageView(
+                        {
+                          meta = {class = "line-group-expand-indicator"},
+                          path = isGroupExpanded:old() and "::/gui/menu/icons/chevron_down.tga"
+                            or "::/gui/menu/icons/chevron_right.tga",
+                          scaling = builtin.type.ImageViewScaling.AutoFit,
+                        }
+                      ),
+                      onClick = function()
+                        local isExpanded = isGroupExpanded:old()
+                        isGroupExpanded:set(not isExpanded)
+                      end,
+                    }
+                  ),
+                  ToggleSelectGroupCheckbox(
+                    userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef
+                  ),
+                  LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
+                  ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
+                  DeleteLineGroupButton(
+                    groupId,
+                    userParams.selectedGroupIdState,
+                    userParams.lineManagerStateRef,
+                    userParams.feedbackViewerRef
+                  ),
+                },
+              }
+            ),
+            isGroupExpanded:old() and LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef) or nil,
+          }
+        ),
       }
     )
   end
@@ -262,7 +310,7 @@ local LineGroupsTable = react.RegisterRecipe(
                 ),
               },
               rowKeys = lineGroupTableState:old(),
-              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
+              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeeded,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               userParam = {
