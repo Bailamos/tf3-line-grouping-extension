@@ -65,7 +65,7 @@ local LineGroupStatChart = react.RegisterRecipe(
           or {
             builtin.Series(
               {
-                label = "Profit",
+                label = "Income",
                 type = "BAR",
                 color = color_util.toVec4(defaultColors.Positive),
                 lineWidth = 10.0,

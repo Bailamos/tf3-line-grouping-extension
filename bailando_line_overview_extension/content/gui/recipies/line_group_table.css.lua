@@ -5,6 +5,16 @@ function data()
     local result = {}
     local a = ssu.makeAdder(result)
 
+    a([[R::LineGroupCell R::LineGroupBalanceField,
+        R::LineGroupCell R::LineCountField]], {
+        gravity = { 1, 0 },
+        margin = {4, 0, 0 , 0}
+    })
+
+    a("R::LineGroupCell R::LineGroupBalanceField TextView", {
+        padding = { 0, 4, 0, 0 },
+    })
+
     a("R::LineGroupCell Button!line-group-expand-button", {
         size = { 24, 24 },
         minSize = { 24, 24 },
@@ -34,7 +44,8 @@ function data()
         padding = { 0, 1, 0, 1 },
     })
 
-    a("R::LineGroupCell R::Component!line-group-header:hover R::LineCountField", {
+    a([[R::LineGroupCell R::Component!line-group-header:hover R::LineCountField,
+        R::LineGroupCell R::Component!line-group-header:hover R::LineGroupBalanceField]], {
         visibility = "none",
     })
 
@@ -81,6 +92,18 @@ function data()
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+
+    a("R::LineGroupCell R::LineGroupBalanceField TextView!balance-positive", {
+        color = colors.Ok,
+    })
+
+    a("R::LineGroupCell R::LineGroupBalanceField TextView!balance-negative", {
+        color = colors.Error,
+    })
+
+    a("R::LineGroupCell R::LineGroupBalanceField TextView!balance-zero", {
+        color = colors.NeutralLight,
+    })
 
     a("R::LineGroupCell R::LineCountField TextView", {
         color = colors.NeutralLight,
@@ -165,12 +188,14 @@ function data()
         backgroundColor = { 53 / 255, 65 / 255, 75 / 255, 1 }, -- #35414B
     })
 
-    a("R::LineGroupCell R::Component!line-group-header:hover R::LineCountField", {
+    a([[R::LineGroupCell R::Component!line-group-header:hover R::LineCountField,
+        R::LineGroupCell R::Component!line-group-header:hover R::LineGroupBalanceField]], {
         visibility = "none",
     })
 
     -- Keep the header's available width stable throughout renaming.
-    a("R::LineGroupCell R::Component!line-group-header!editing R::LineCountField", {
+    a([[R::LineGroupCell R::Component!line-group-header!editing R::LineCountField,
+        R::LineGroupCell R::Component!line-group-header!editing R::LineGroupBalanceField]], {
         visibility = "none",
     })
 

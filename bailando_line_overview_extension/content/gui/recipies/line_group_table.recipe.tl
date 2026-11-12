@@ -10,6 +10,55 @@ local LineGroupDetailsTable = ug_require(
 local lineSelectionUtil = ug_require("bailando_line_overview_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 
+local LineGroupBalanceField = react.RegisterRecipe(
+  "LineGroupBalanceField",
+  function(groupId: integer): TreeNodeId
+    local groupBalance: ReactStateT<number> = engine_react_util.useStepState(
+      function(): number
+        local lines = lineGroupsUtil.getLineIdsForGroup(groupId)
+
+        local gameTime: Engine.Component.GameTime = api.engine.getComponent(
+          api.engine.util.getWorld(), api.type.ComponentType.GAME_TIME
+        )
+
+        local toTime = gameTime.gameTime
+        local fromTime = math.max(toTime - api.util.getDefaultYearDuration(), 0)
+
+        local balance = 0
+        for _, lineId in ipairs(lines) do
+          balance = balance + api.engine.util.finance.calculateBalance({lineId}, fromTime, toTime, true)
+        end
+
+        return balance / 1000
+      end
+    )
+
+    local sign = groupBalance:old() < 0 and "-" or "+"
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.FloatingLayoutChild(
+            {
+              h = 1,
+              v = 0.5,
+              item = builtin.TextView(
+                {
+                  text = string.format("%s$%.1fk", sign, math.abs(groupBalance:old())),
+                  meta = {
+                    class = groupBalance:old() > 0 and "balance-positive"
+                      or groupBalance:old() < 0 and "balance-negative"
+                      or "balance-zero",
+                  },
+                }
+              ),
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local LineCountField = react.RegisterRecipe(
   "LineCountField",
   function(groupId: integer): TreeNodeId
@@ -294,6 +343,7 @@ local LineGroupCell = react.RegisterRecipe(
                         userParams.lineManagerStateRef,
                         userParams.feedbackViewerRef
                       ),
+                      LineGroupBalanceField(groupId),
                       LineCountField(groupId),
                     },
                   }
