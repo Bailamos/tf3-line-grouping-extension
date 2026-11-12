@@ -64,11 +64,19 @@ local function getLineGroupDisplayName(searchedId: integer): string
     end
   end
 
-  return "Group " .. searchedId .. " (" .. table.concat(lineNames, ",") .. ")"
+  return "Group " .. searchedId -- .. " (" .. table.concat(lineNames, ",") .. ")"
+end
+
+local function getLineGroupSize(searchedId: integer): integer
+  local lineGroups = getAllLineGroups()
+  local searchedGroups = lineGroups[searchedId]
+
+  return #searchedGroups.lines
 end
 
 return {
   getAllLineGroupsIds = getAllLineGroupsIds,
   getLineGroupDisplayName = getLineGroupDisplayName,
   getLineIdsForGroup = getLineIdsForGroup,
+  getLineGroupSize = getLineGroupSize,
 }
