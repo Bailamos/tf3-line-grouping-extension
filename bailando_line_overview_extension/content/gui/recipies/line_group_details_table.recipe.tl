@@ -129,7 +129,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
                 ),
               },
               rowKeys = lineGroupDetailsState:old(),
-              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeededButAlwaysReserveSpace,
+              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AlwaysOff,
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               fnUserFilter = filterLinesForSelectedGroup,

@@ -92,7 +92,7 @@ function data()
         backgroundColor1 = colors.BaseMedium,
         borderColor = colors.BaseVeryLight,
         padding = { 1, 1, 1, 1 },
-        size = { 400, 235 },
+        size = { 400, 480 },
         margin = { 0, 0, 0, 0 },
     })
 

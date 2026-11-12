@@ -86,9 +86,10 @@ function data()
             vertical = { 0, 6, 26, 32 },
         },
         backgroundColor1 = colors.BaseMedium,
-        borderColor = colors.BaseVeryLight,
-        padding = { 1, 1, 1, 1 },
-        size = { 400, 235 },
+        -- borderColor = colors.BaseVeryLight,
+        padding = { 1, 1, 1, 24 },
+        size = { 400, -1 },
+        maxSize = { 400, 100 },
         margin = { 0, 0, 0, 0 },
     })
 
