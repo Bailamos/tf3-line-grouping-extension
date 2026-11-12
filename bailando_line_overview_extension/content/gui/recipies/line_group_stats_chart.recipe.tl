@@ -17,7 +17,6 @@ local LineGroupStatChart = react.RegisterRecipe(
       return nil
     end
 
-    local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
     local config: ChartConfig = api.type.ChartConfig.new()
     config.count = 5
     config.yStepScale = 1.5
@@ -25,6 +24,7 @@ local LineGroupStatChart = react.RegisterRecipe(
 
     local lineGroupAccountChartState: ReactStateT<BalanceChartData> = engine_react_util.useStepState(
       function(): BalanceChartData
+        local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
         local lineCharts: {ChartResult} = {}
         for _, lineId in ipairs(groupLines) do
           local line = entity_util.makeEntityAndRevision(lineId).entity

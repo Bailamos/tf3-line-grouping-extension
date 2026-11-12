@@ -102,18 +102,36 @@ local function ensureRepositoryIsInit(state: GameScriptState<LineGroupRepository
   end
 end
 
+local function syncDeletedLines(state: GameScriptState<LineGroupRepository>): nil
+  local repository = getRepository(state)
+  local changed = false
+
+  for _, group in pairs(repository.lineGroups) do
+    for i = #group.lines, 1, -1 do
+      if not api.engine.entityExists(group.lines[i]) then
+        table.remove(group.lines, i)
+        changed = true
+      end
+    end
+  end
+
+  if changed then
+    state:set(repository)
+  end
+end
+
 local script: GameScript<LineGroupRepository> = {
   update = function(_userParams: table, state: GameScriptState<LineGroupRepository>, _dt: number): any
     ensureRepositoryIsInit(state)
-
+    syncDeletedLines(state)
     if not state:hasEventSubscriptions() then
       state:subscribeToEvent("bailando.assignLineToGroup")
       state:subscribeToEvent("bailando.clearAllGroups")
       state:subscribeToEvent("bailando.renameGroup")
+      state:subscribeToEvent("bailando.deleteGroup")
+      state:subscribeToEvent("bailando.removeLineFromGroup")
+      state:subscribeToEvent("bailando.addLinesToGroup")
     end
-    state:subscribeToEvent("bailando.deleteGroup")
-    state:subscribeToEvent("bailando.removeLineFromGroup")
-    state:subscribeToEvent("bailando.addLinesToGroup")
   end,
   handleEvent = function(
     _userParams: table,
