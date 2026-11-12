@@ -19,9 +19,14 @@ function data()
         maxSize = { 35, 35 },
     })
 
+    a("R::Component!line-group-sidebar", {
+        padding = { 0, 0, 0, 8 },
+    })
+
     a("BoxLayout#line-group-tables-container", {
         gravity = { 0, 0 },
         innerSpacing = { 0, 6 },
+        margin = { 0, 6, 0, 0 },
     })
 
     return result

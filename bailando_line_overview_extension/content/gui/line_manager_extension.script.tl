@@ -28,6 +28,7 @@ local ManagerContentReplacement = react.RegisterRecipe(
         children = {
           builtin.Component(
             {
+              meta = {class = "line-group-sidebar"},
               layout = builtin.BoxLayout(
                 {
                   id = "line-group-tables-container",
