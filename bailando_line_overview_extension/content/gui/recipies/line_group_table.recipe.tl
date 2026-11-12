@@ -237,6 +237,18 @@ local LineGroupCell = react.RegisterRecipe(
               {
                 orientation = builtin.type.Orientation.Horizontal,
                 children = {
+                  builtin.Button(
+                    {
+                      meta = {class = "line-group-expand-button"},
+                      content = builtin.ImageView(
+                        {
+                          meta = {class = "line-group-expand-indicator"},
+                          path = "::/gui/menu/icons/chevron_down.tga",
+                          scaling = builtin.type.ImageViewScaling.AutoFit,
+                        }
+                      ),
+                    }
+                  ),
                   ToggleSelectGroupCheckbox(
                     userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef
                   ),
