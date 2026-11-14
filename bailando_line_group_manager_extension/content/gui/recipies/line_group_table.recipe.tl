@@ -264,8 +264,10 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
         meta = {
           tooltip = "select",
         },
-        onValueChange = function(value: integer)
-          if value == 1 then
+        onValueChange = function(_: integer)
+          local selectAll = selectedGroupState:old() ~= 1
+
+          if selectAll then
             selectedGroupIdState:set(groupId)
             lineSelectionUtil.selectGroupLines(groupId, lineManagerStateRef)
           else
@@ -274,6 +276,7 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
           end
         end,
         value = selectedGroupState:old(),
+        triStateSupport = false,
       }
     )
 

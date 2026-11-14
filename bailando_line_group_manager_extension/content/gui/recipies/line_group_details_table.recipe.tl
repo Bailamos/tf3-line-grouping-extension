@@ -4,9 +4,34 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
-
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+
+local LineName = react.RegisterRecipe(
+  "LineName",
+  function(lineId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
+    local lineName: ReactStateT<string> = engine_react_util.useStepState(
+      function(): string
+        local lineName = api.engine.util.getEntityName(lineId) or ""
+
+        return lineName
+      end
+    )
+
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              content = builtin.TextView({text = lineName:old()}),
+              onClick = function() lineSelectionUtil.toggleLineSelection(lineId, lineManagerStateRef) end,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
 
 local RemoveLineFromGroupButton = react.RegisterRecipe(
   "RemoveLineFromGroupButton",
@@ -73,14 +98,6 @@ local LineGroupDetailsCell = react.RegisterRecipe(
   function(params: Builtin.TableCellParamT<LineGroupDetailsCellParams>): TreeNodeId
     local lineId = params.rowKey
 
-    local lineName: ReactStateT<string> = engine_react_util.useStepState(
-      function(): string
-        local lineName = api.engine.util.getEntityName(lineId) or ""
-
-        return lineName
-      end
-    )
-
     local isLineSelected: ReactStateT<boolean> = engine_react_util.useStepState(
       function(): boolean
         local lineState = params.userParam.lineManagerStateRef:get()
@@ -110,7 +127,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          builtin.TextView({text = lineName:old()}),
+          LineName(lineId, params.userParam.lineManagerStateRef),
           RemoveLineFromGroupButton(params.userParam.groupId, params.rowKey, params.userParam.lineManagerStateRef),
           isLineSelected:old() and LineSelectedMark() or nil,
         },

@@ -119,5 +119,19 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
+    a([[R::LineName Button,
+        R::LineName Button:hover,
+        R::LineName Button:active]], {
+        backgroundImage1 = { fileName = "" },
+        backgroundImage2 = { fileName = "" },
+        backgroundColor = colors.Invisible,
+        backgroundColor1 = colors.Invisible,
+        backgroundColor2 = colors.Invisible,
+        borderImage = { fileName = "" },
+        borderColor = colors.Invisible,
+        padding = { 0, 0, 0, 0 },
+        margin = { 0, 0, 0, 0 },
+    })
+
     return result
 end
