@@ -1,12 +1,13 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
-local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
+  as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
-) as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
+) as Recipe2<integer, ReactRefT<LineManagerState>>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 
@@ -232,15 +233,41 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   function(
     selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
   ): TreeNodeId
-    local selectedGroupIdMirror = react.useMirrorState(selectedGroupIdState)
+    local selectedGroupState = engine_react_util.useStepState(
+      function(): integer
+        if selectedGroupIdState:old() ~= groupId then
+          return 0
+        end
+
+        local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
+        local selectedLines: {integer: boolean} = {}
+        for _, line in ipairs(lineManagerStateRef:get().lineListEntitiesSelected) do
+          selectedLines[line.entity] = true
+        end
+
+        local selectedCount = 0
+        for _, lineId in ipairs(groupLines) do
+          if selectedLines[lineId] then
+            selectedCount = selectedCount + 1
+          end
+        end
+
+        if selectedCount == 0 then
+          return 0
+        end
+        return selectedCount == #groupLines and 1 or -1
+      end
+    )
 
     local lineCheckbox = builtin.CheckBox(
       {
         meta = {
           tooltip = "select",
         },
-        onValueChange = function(value: integer)
-          if value == 1 then
+        onValueChange = function(_: integer)
+          local selectAll = selectedGroupState:old() ~= 1
+
+          if selectAll then
             selectedGroupIdState:set(groupId)
             lineSelectionUtil.selectGroupLines(groupId, lineManagerStateRef)
           else
@@ -248,7 +275,8 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
             lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
           end
         end,
-        value = selectedGroupIdMirror:old() == groupId and 1 or 0,
+        value = selectedGroupState:old(),
+        triStateSupport = false,
       }
     )
 
@@ -279,7 +307,6 @@ local LineGroupCell = react.RegisterRecipe(
   function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
     local groupId = params.rowKey
     local userParams = params.userParam
-    local groupIdState: ReactStateT<integer> = react.useState(groupId)
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
     local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
     local isGroupExpanded: ReactStateT<boolean> = react.useState(false)
@@ -350,7 +377,7 @@ local LineGroupCell = react.RegisterRecipe(
                 ),
               }
             ),
-            isGroupExpanded:old() and LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef) or nil,
+            isGroupExpanded:old() and LineGroupDetailsTable(groupId, userParams.lineManagerStateRef) or nil,
           }
         ),
       }

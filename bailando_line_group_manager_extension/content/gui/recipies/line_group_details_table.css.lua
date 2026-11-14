@@ -54,6 +54,18 @@ function data()
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
 
+    a("R::LineSelectedMark ImageView", {
+        size = { 12, 12 },
+        minSize = { 12, 12 },
+        maxSize = { 12, 12 },
+        margin = { 0, 4, 0, 0 },
+        color = colors.NeutralLight,
+    })
+
+    a("R::LineGroupDetailsCell:hover R::LineSelectedMark", {
+        visibility = "none",
+    })
+
     a([[R::RemoveLineFromGroupButton Button,
         R::RemoveLineFromGroupButton Button:hover,
         R::RemoveLineFromGroupButton Button:active]], {
@@ -104,6 +116,20 @@ function data()
     })
 
     a("R::LineGroupDetailsTable Table", {
+        margin = { 0, 0, 0, 0 },
+    })
+
+    a([[R::LineName Button,
+        R::LineName Button:hover,
+        R::LineName Button:active]], {
+        backgroundImage1 = { fileName = "" },
+        backgroundImage2 = { fileName = "" },
+        backgroundColor = colors.Invisible,
+        backgroundColor1 = colors.Invisible,
+        backgroundColor2 = colors.Invisible,
+        borderImage = { fileName = "" },
+        borderColor = colors.Invisible,
+        padding = { 0, 0, 0, 0 },
         margin = { 0, 0, 0, 0 },
     })
 
