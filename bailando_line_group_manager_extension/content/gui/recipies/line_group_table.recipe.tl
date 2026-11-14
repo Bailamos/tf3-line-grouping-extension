@@ -240,6 +240,10 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
         end
 
         local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
+        if #groupLines == 0 then
+          return 1
+        end
+
         local selectedLines: {integer: boolean} = {}
         for _, line in ipairs(lineManagerStateRef:get().lineListEntitiesSelected) do
           selectedLines[line.entity] = true
