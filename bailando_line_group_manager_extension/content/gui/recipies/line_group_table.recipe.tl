@@ -1,12 +1,13 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
-local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
+  as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
-) as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
+) as Recipe2<integer, ReactRefT<LineManagerState>>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 
@@ -279,7 +280,6 @@ local LineGroupCell = react.RegisterRecipe(
   function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
     local groupId = params.rowKey
     local userParams = params.userParam
-    local groupIdState: ReactStateT<integer> = react.useState(groupId)
     local lineGroupNameEditModeEnabled: ReactStateT<boolean> = react.useState(false)
     local lineGroupNameEditLockState: ReactStateT<boolean> = react.useState(false)
     local isGroupExpanded: ReactStateT<boolean> = react.useState(false)
@@ -350,7 +350,7 @@ local LineGroupCell = react.RegisterRecipe(
                 ),
               }
             ),
-            isGroupExpanded:old() and LineGroupDetailsTable(groupIdState, userParams.lineManagerStateRef) or nil,
+            isGroupExpanded:old() and LineGroupDetailsTable(groupId, userParams.lineManagerStateRef) or nil,
           }
         ),
       }
