@@ -16,10 +16,7 @@ local CreateLineGroupButton = react.RegisterRecipe(
 
       api.cmd.sendCommand(
         api.cmd.makeScriptingSendEventCmd(
-          "",
-          "bailando.lineManagerExtension",
-          "bailando.assignLineToGroup",
-          {lines = selectedLineIds, groupName = "TMP"}
+          "", "bailando.lineManagerExtension", "bailando.createNewLineGroup", {lines = selectedLineIds}
         )
       )
     end
