@@ -61,6 +61,7 @@ local function toggleLineSelection(lineId: integer, lineManagerStateRef: ReactRe
     if line.entity == lineId then
       table.remove(state.lineListEntitiesUnselected, index)
       state.lineListEntitiesSelected[#state.lineListEntitiesSelected + 1] = line
+      lineManagerStateRef:set(state)
       return
     end
   end
@@ -69,11 +70,10 @@ local function toggleLineSelection(lineId: integer, lineManagerStateRef: ReactRe
     if line.entity == lineId then
       table.remove(state.lineListEntitiesSelected, index)
       state.lineListEntitiesUnselected[#state.lineListEntitiesUnselected + 1] = line
+      lineManagerStateRef:set(state)
       return
     end
   end
-
-  lineManagerStateRef:set(state)
 end
 
 return {selectGroupLines = selectGroupLines, deselectLine = deselectLine, toggleLineSelection = toggleLineSelection}
