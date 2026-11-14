@@ -233,7 +233,31 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   function(
     selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
   ): TreeNodeId
-    local selectedGroupIdMirror = react.useMirrorState(selectedGroupIdState)
+    local selectedGroupState = engine_react_util.useStepState(
+      function(): integer
+        if selectedGroupIdState:old() ~= groupId then
+          return 0
+        end
+
+        local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
+        local selectedLines: {integer: boolean} = {}
+        for _, line in ipairs(lineManagerStateRef:get().lineListEntitiesSelected) do
+          selectedLines[line.entity] = true
+        end
+
+        local selectedCount = 0
+        for _, lineId in ipairs(groupLines) do
+          if selectedLines[lineId] then
+            selectedCount = selectedCount + 1
+          end
+        end
+
+        if selectedCount == 0 then
+          return 0
+        end
+        return selectedCount == #groupLines and 1 or -1
+      end
+    )
 
     local lineCheckbox = builtin.CheckBox(
       {
@@ -249,7 +273,7 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
             lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
           end
         end,
-        value = selectedGroupIdMirror:old() == groupId and 1 or 0,
+        value = selectedGroupState:old(),
       }
     )
 
