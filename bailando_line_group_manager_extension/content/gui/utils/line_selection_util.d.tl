@@ -4,15 +4,15 @@ global record LineSelectionUtil
     lineManagerStateRef: ReactRefT<LineManagerState>,
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   ): nil
-  deselectLine: function(
+  selectLine: function(
     lineId: integer,
     lineManagerStateRef: ReactRefT<LineManagerState>,
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   ): nil
-  updateLineVehicles: function(
+  deselectLine: function(
     lineId: integer,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
-    addVehicles: boolean
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   ): nil
   toggleLineSelection: function(
     lineId: integer,

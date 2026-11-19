@@ -3,9 +3,7 @@ local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/u
   as LineGroupsUtil
 
 local function updateVehiclesForLines(
-  vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
-  addedLineIds: {integer},
-  removedLineIds: {integer}
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>, addedLineIds: {integer}, removedLineIds: {integer}
 ): nil
   local state = vehicleManagerStateRef:get()
   local removed: {Engine.Entity: boolean} = {}
@@ -116,6 +114,40 @@ local function selectGroupLines(
   updateVehiclesForLines(vehicleManagerStateRef, selectedLineIds, deselectedLineIds)
 end
 
+local function selectLine(
+  lineId: integer,
+  lineManagerStateRef: ReactRefT<LineManagerState>,
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+): nil
+  local state = lineManagerStateRef:get()
+  local selected: {EntityUtil.EntityAndRevision} = {}
+  local unselected: {EntityUtil.EntityAndRevision} = {}
+  local wasUnselected = false
+  for _, line in ipairs(state.lineListEntitiesSelected) do
+    selected[#selected + 1] = line
+  end
+  for _, line in ipairs(state.lineListEntitiesUnselected) do
+    if line.entity == lineId then
+      selected[#selected + 1] = line
+      wasUnselected = true
+    else
+      unselected[#unselected + 1] = line
+    end
+  end
+  if not wasUnselected then
+    return
+  end
+  lineManagerStateRef:set(
+    {
+      lineListEntitiesSelected = selected,
+      lineListEntitiesUnselected = unselected,
+      depotListEntitiesSelected = state.depotListEntitiesSelected,
+      depotListEntitiesUnselected = state.depotListEntitiesUnselected,
+    }
+  )
+  updateLineVehicles(lineId, vehicleManagerStateRef, true)
+end
+
 local function deselectLine(
   lineId: integer,
   lineManagerStateRef: ReactRefT<LineManagerState>,
@@ -130,8 +162,8 @@ local function deselectLine(
   end
   for _, line in ipairs(state.lineListEntitiesSelected) do
     if line.entity == lineId then
-      wasSelected = true
       unselected[#unselected + 1] = line
+      wasSelected = true
     else
       selected[#selected + 1] = line
     end
@@ -155,31 +187,18 @@ local function toggleLineSelection(
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
 ): nil
   local state = lineManagerStateRef:get()
-
-  for index, line in ipairs(state.lineListEntitiesUnselected) do
+  for _, line in ipairs(state.lineListEntitiesSelected) do
     if line.entity == lineId then
-      table.remove(state.lineListEntitiesUnselected, index)
-      state.lineListEntitiesSelected[#state.lineListEntitiesSelected + 1] = line
-      lineManagerStateRef:set(state)
-      updateLineVehicles(lineId, vehicleManagerStateRef, true)
+      deselectLine(lineId, lineManagerStateRef, vehicleManagerStateRef)
       return
     end
   end
-
-  for index, line in ipairs(state.lineListEntitiesSelected) do
-    if line.entity == lineId then
-      table.remove(state.lineListEntitiesSelected, index)
-      state.lineListEntitiesUnselected[#state.lineListEntitiesUnselected + 1] = line
-      lineManagerStateRef:set(state)
-      updateLineVehicles(lineId, vehicleManagerStateRef, false)
-      return
-    end
-  end
+  selectLine(lineId, lineManagerStateRef, vehicleManagerStateRef)
 end
 
 return {
   selectGroupLines = selectGroupLines,
+  selectLine = selectLine,
   deselectLine = deselectLine,
   toggleLineSelection = toggleLineSelection,
-  updateLineVehicles = updateLineVehicles,
 }
