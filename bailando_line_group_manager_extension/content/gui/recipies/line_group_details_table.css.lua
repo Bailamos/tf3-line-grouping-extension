@@ -24,14 +24,16 @@ function data()
         padding = { 0, 1, 0, 1 },
     })
 
-    -- Reserve space for the remove button, regardless of line name length.
-    a("R::RemoveLineFromGroupButton", {
+    -- Reserve space for both line action buttons, regardless of line name length.
+    a([[R::RemoveLineFromGroupButton,
+        R::LocateLineButton]], {
         size = { 24, 24 },
         minSize = { 24, 24 },
         maxSize = { 24, 24 },
     })
 
-    a("R::RemoveLineFromGroupButton Button", {
+    a([[R::RemoveLineFromGroupButton Button,
+        R::LocateLineButton Button]], {
         visibility = "hidden",
         size = { 24, 24 },
         minSize = { 24, 24 },
@@ -40,11 +42,13 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
-    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button", {
+    a([[R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button,
+        R::LineGroupDetailsCell:hover R::LocateLineButton Button]], {
         visibility = "visible",
     })
 
-    a("R::RemoveLineFromGroupButton ImageView", {
+    a([[R::RemoveLineFromGroupButton ImageView,
+        R::LocateLineButton ImageView]], {
         size = { 16, 16 },
         minSize = { 16, 16 },
         maxSize = { 16, 16 },
@@ -68,7 +72,10 @@ function data()
 
     a([[R::RemoveLineFromGroupButton Button,
         R::RemoveLineFromGroupButton Button:hover,
-        R::RemoveLineFromGroupButton Button:active]], {
+        R::RemoveLineFromGroupButton Button:active,
+        R::LocateLineButton Button,
+        R::LocateLineButton Button:hover,
+        R::LocateLineButton Button:active]], {
         backgroundImage1 = { fileName = "" },
         backgroundImage2 = { fileName = "" },
         backgroundColor = colors.Invisible,
@@ -78,11 +85,13 @@ function data()
         borderColor = colors.Invisible,
     })
 
-    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:hover", {
+    a([[R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:hover,
+        R::LineGroupDetailsCell:hover R::LocateLineButton Button:hover]], {
         backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
     })
 
-    a("R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:active", {
+    a([[R::LineGroupDetailsCell:hover R::RemoveLineFromGroupButton Button:active,
+        R::LineGroupDetailsCell:hover R::LocateLineButton Button:active]], {
         backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
     })
 
