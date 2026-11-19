@@ -3,7 +3,7 @@ local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local manager_window = ug_require("::/gui/line_vehicle_mgmt/manager_window.tl") as ManagerWindow
 local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
 local LineGroupTable = ug_require("bailando_line_group_manager_extension::/gui/recipies/line_group_table.recipe.tl")
-  as Recipe2<ReactStateT<integer>, ReactRefT<LineManagerState>>
+  as Recipe3<ReactStateT<integer>, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
 local LineGroupStatChart = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_stats_chart.recipe.tl"
 ) as Recipe<ReactStateT<integer>>
@@ -47,7 +47,9 @@ local ManagerContentReplacement = react.RegisterRecipe(
                         },
                       }
                     ),
-                    LineGroupTable(selectedGroupId, params.toolParam.lineManagerStateRef),
+                    LineGroupTable(
+                      selectedGroupId, params.toolParam.lineManagerStateRef, params.toolParam.vehicleManagerStateRef
+                    ),
                     LineGroupStatChart(selectedGroupId),
                   },
                 }

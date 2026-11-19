@@ -11,7 +11,10 @@ local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gu
 local LineName = react.RegisterRecipe(
   "LineName",
   function(
-    lineId: integer, lineManagerStateRef: ReactRefT<LineManagerState>, editMode: ReactStateT<boolean>
+    lineId: integer,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
+    editMode: ReactStateT<boolean>
   ): TreeNodeId
     local lineName, commitName: ReactStateT<string>, function(string) = engine_react_util.useStepStateTimerWithCommit(
       function(): string return api.engine.util.getEntityName(lineId) or "" end,
@@ -40,7 +43,9 @@ local LineName = react.RegisterRecipe(
             ) or builtin.Button(
             {
               content = builtin.TextView({text = lineName:old()}),
-              onClick = function() lineSelectionUtil.toggleLineSelection(lineId, lineManagerStateRef) end,
+              onClick = function()
+                lineSelectionUtil.toggleLineSelection(lineId, lineManagerStateRef, vehicleManagerStateRef)
+              end,
             }
           ),
         },
@@ -51,7 +56,12 @@ local LineName = react.RegisterRecipe(
 
 local RemoveLineFromGroupButton = react.RegisterRecipe(
   "RemoveLineFromGroupButton",
-  function(groupId: integer, lineId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
+  function(
+    groupId: integer,
+    lineId: integer,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  ): TreeNodeId
     return builtin.FloatingLayout(
       {
         children = {
@@ -76,7 +86,7 @@ local RemoveLineFromGroupButton = react.RegisterRecipe(
                   )
                 )
 
-                lineSelectionUtil.deselectLine(lineId, lineManagerStateRef)
+                lineSelectionUtil.deselectLine(lineId, lineManagerStateRef, vehicleManagerStateRef)
               end,
             }
           ),
@@ -159,6 +169,7 @@ local LineSelectedMark = react.RegisterRecipe(
 local record LineGroupDetailsCellParams
   groupId: integer
   lineManagerStateRef: ReactRefT<LineManagerState>
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
 end
 
 local LineGroupDetailsCell = react.RegisterRecipe(
@@ -197,10 +208,14 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          LineName(lineId, params.userParam.lineManagerStateRef, editMode),
+          LineName(
+            lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode
+          ),
           EditLineNameButton(editMode),
-          LocateLineButton(params.rowKey),
-          RemoveLineFromGroupButton(params.userParam.groupId, params.rowKey, params.userParam.lineManagerStateRef),
+          LocateLineButton(lineId),
+          RemoveLineFromGroupButton(
+            params.userParam.groupId, lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef
+          ),
           isLineSelected:old() and LineSelectedMark() or nil,
         },
       }
@@ -210,7 +225,11 @@ local LineGroupDetailsCell = react.RegisterRecipe(
 
 local LineGroupDetailsTable = react.RegisterRecipe(
   "LineGroupDetailsTable",
-  function(groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
+  function(
+    groupId: integer,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  ): TreeNodeId
     local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
       function(): {Engine.Entity}
         local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
@@ -256,7 +275,11 @@ local LineGroupDetailsTable = react.RegisterRecipe(
               scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
               keyboardNavigation = false,
               fnUserFilter = filterLinesForGroup,
-              userParam = {groupId = groupId, lineManagerStateRef = lineManagerStateRef},
+              userParam = {
+                groupId = groupId,
+                lineManagerStateRef = lineManagerStateRef,
+                vehicleManagerStateRef = vehicleManagerStateRef,
+              },
             }
           ),
         },

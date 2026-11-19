@@ -7,7 +7,7 @@ local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUt
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
-) as Recipe2<integer, ReactRefT<LineManagerState>>
+) as Recipe3<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 
@@ -171,12 +171,13 @@ local DeleteLineGroupButton = react.RegisterRecipe(
     groupId: integer,
     selectedGroupIdState: ReactStateT<integer>,
     lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
     feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   ): TreeNodeId
     local deleteGroup = function()
       if selectedGroupIdState:old() == groupId then
         selectedGroupIdState:set(-1)
-        lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
+        lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef, vehicleManagerStateRef)
       end
 
       api.cmd.sendCommand(
@@ -231,7 +232,10 @@ local DeleteLineGroupButton = react.RegisterRecipe(
 local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   "ToggleSelectGroupCheckbox",
   function(
-    selectedGroupIdState: ReactStateT<integer>, groupId: integer, lineManagerStateRef: ReactRefT<LineManagerState>
+    selectedGroupIdState: ReactStateT<integer>,
+    groupId: integer,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   ): TreeNodeId
     local selectedGroupState = engine_react_util.useStepState(
       function(): integer
@@ -273,10 +277,10 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
 
           if selectAll then
             selectedGroupIdState:set(groupId)
-            lineSelectionUtil.selectGroupLines(groupId, lineManagerStateRef)
+            lineSelectionUtil.selectGroupLines(groupId, lineManagerStateRef, vehicleManagerStateRef)
           else
             selectedGroupIdState:set(-1)
-            lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef)
+            lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef, vehicleManagerStateRef)
           end
         end,
         value = selectedGroupState:old(),
@@ -304,6 +308,7 @@ local record LineGroupCellParams
   feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
 end
 
 local LineGroupCell = react.RegisterRecipe(
@@ -363,7 +368,10 @@ local LineGroupCell = react.RegisterRecipe(
                         }
                       ),
                       ToggleSelectGroupCheckbox(
-                        userParams.selectedGroupIdState, params.rowKey, userParams.lineManagerStateRef
+                        userParams.selectedGroupIdState,
+                        params.rowKey,
+                        userParams.lineManagerStateRef,
+                        userParams.vehicleManagerStateRef
                       ),
                       LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
                       builtin.Component({meta = {class = "horizontal-spacer"}}),
@@ -372,6 +380,7 @@ local LineGroupCell = react.RegisterRecipe(
                         groupId,
                         userParams.selectedGroupIdState,
                         userParams.lineManagerStateRef,
+                        userParams.vehicleManagerStateRef,
                         userParams.feedbackViewerRef
                       ),
                       LineGroupBalanceField(groupId),
@@ -381,7 +390,9 @@ local LineGroupCell = react.RegisterRecipe(
                 ),
               }
             ),
-            isGroupExpanded:old() and LineGroupDetailsTable(groupId, userParams.lineManagerStateRef) or nil,
+            isGroupExpanded:old() and LineGroupDetailsTable(
+              groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef
+            ) or nil,
           }
         ),
       }
@@ -391,7 +402,11 @@ local LineGroupCell = react.RegisterRecipe(
 
 local LineGroupsTable = react.RegisterRecipe(
   "LineGroupsTable",
-  function(selectedGroupIdState: ReactStateT<integer>, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
+  function(
+    selectedGroupIdState: ReactStateT<integer>,
+    lineManagerStateRef: ReactRefT<LineManagerState>,
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  ): TreeNodeId
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
         local allPlayerGroups = lineGroupsUtil.getAllLineGroupsIds()
@@ -425,6 +440,7 @@ local LineGroupsTable = react.RegisterRecipe(
                 feedbackViewerRef = feedbackViewerRef,
                 selectedGroupIdState = selectedGroupIdState,
                 lineManagerStateRef = lineManagerStateRef,
+                vehicleManagerStateRef = vehicleManagerStateRef,
               },
             }
           ),
