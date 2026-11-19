@@ -1,6 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
@@ -9,19 +10,34 @@ local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gu
 
 local LineName = react.RegisterRecipe(
   "LineName",
-  function(lineId: integer, lineManagerStateRef: ReactRefT<LineManagerState>): TreeNodeId
-    local lineName: ReactStateT<string> = engine_react_util.useStepState(
-      function(): string
-        local lineName = api.engine.util.getEntityName(lineId) or ""
-
-        return lineName
+  function(
+    lineId: integer, lineManagerStateRef: ReactRefT<LineManagerState>, editMode: ReactStateT<boolean>
+  ): TreeNodeId
+    local lineName, commitName: ReactStateT<string>, function(string) = engine_react_util.useStepStateTimerWithCommit(
+      function(): string return api.engine.util.getEntityName(lineId) or "" end,
+      0,
+      function(newName: string): Command<EntitySetNameCommandData>, nil
+        return api.cmd.makeEntitySetNameCmd(lineId, newName)
       end
     )
 
     return builtin.FloatingLayout(
       {
         children = {
-          builtin.Button(
+          editMode:old()
+            and gui_react_util.FocusTextInputField(
+              {
+                class = "font-scale-body",
+                value = lineName:old(),
+                onValueChange = function(newName: string)
+                  if newName ~= lineName:old() then
+                    commitName(newName)
+                  end
+                  editMode:set(false)
+                end,
+                onCancel = function() editMode:set(false) end,
+              }
+            ) or builtin.Button(
             {
               content = builtin.TextView({text = lineName:old()}),
               onClick = function() lineSelectionUtil.toggleLineSelection(lineId, lineManagerStateRef) end,
@@ -96,6 +112,32 @@ local LocateLineButton = react.RegisterRecipe(
   end
 )
 
+local EditLineNameButton = react.RegisterRecipe(
+  "EditLineNameButton",
+  function(editMode: ReactStateT<boolean>): TreeNodeId
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              meta = {
+                tooltip = "Rename line",
+              },
+              content = builtin.ImageView(
+                {
+                  path = "::/gui/line_vehicle_mgmt/icons/rename.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = function() editMode:set(true) end,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local LineSelectedMark = react.RegisterRecipe(
   "LineSelectedMark",
   function(): TreeNodeId
@@ -123,6 +165,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
   "LineGroupDetailsCell",
   function(params: Builtin.TableCellParamT<LineGroupDetailsCellParams>): TreeNodeId
     local lineId = params.rowKey
+    local editMode: ReactStateT<boolean> = react.useState(false)
 
     local isLineSelected: ReactStateT<boolean> = engine_react_util.useStepState(
       function(): boolean
@@ -144,6 +187,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
+        meta = {class = editMode:old() and "editing-line-name" or nil},
         children = {
           line_react_util.ColorWidget(
             {
@@ -153,7 +197,8 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          LineName(lineId, params.userParam.lineManagerStateRef),
+          LineName(lineId, params.userParam.lineManagerStateRef, editMode),
+          EditLineNameButton(editMode),
           LocateLineButton(params.rowKey),
           RemoveLineFromGroupButton(params.userParam.groupId, params.rowKey, params.userParam.lineManagerStateRef),
           isLineSelected:old() and LineSelectedMark() or nil,
