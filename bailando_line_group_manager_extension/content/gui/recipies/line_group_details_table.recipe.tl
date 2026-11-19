@@ -70,6 +70,32 @@ local RemoveLineFromGroupButton = react.RegisterRecipe(
   end
 )
 
+local LocateLineButton = react.RegisterRecipe(
+  "LocateLineButton",
+  function(lineId: integer): TreeNodeId
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              meta = {
+                tooltip = "Locate line on map",
+              },
+              content = builtin.ImageView(
+                {
+                  path = "::/gui/line_vehicle_mgmt/icons/symbol_locate_20.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = function() api.gui.camera.followEntity(lineId, true) end,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local LineSelectedMark = react.RegisterRecipe(
   "LineSelectedMark",
   function(): TreeNodeId
@@ -128,6 +154,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
             }
           ),
           LineName(lineId, params.userParam.lineManagerStateRef),
+          LocateLineButton(params.rowKey),
           RemoveLineFromGroupButton(params.userParam.groupId, params.rowKey, params.userParam.lineManagerStateRef),
           isLineSelected:old() and LineSelectedMark() or nil,
         },
