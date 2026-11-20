@@ -9,4 +9,5 @@ end
 
 global record BalanceChartUtil
   combineBalanceChartResultsForLines: function(charts: {ChartResult}): BalanceChartData
+  combineStackedBalanceChartResultsForLines: function(charts: {ChartResult}, includeCosts?: boolean): BalanceChartData
 end
