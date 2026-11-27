@@ -165,19 +165,20 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
   end
 )
 
+local record LineGroupCellParams
+  feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
+  selectedGroupIdState: ReactStateT<integer>
+  lineManagerStateRef: ReactRefT<LineManagerState>
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+end
+
 local DeleteLineGroupButton = react.RegisterRecipe(
   "DeleteLineGroupButton",
-  function(
-    groupId: integer,
-    selectedGroupIdState: ReactStateT<integer>,
-    lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
-    feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
-  ): TreeNodeId
+  function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
     local deleteGroup = function()
-      if selectedGroupIdState:old() == groupId then
-        selectedGroupIdState:set(-1)
-        lineSelectionUtil.selectGroupLines(-1, lineManagerStateRef, vehicleManagerStateRef)
+      if userParams.selectedGroupIdState:old() == groupId then
+        userParams.selectedGroupIdState:set(-1)
+        lineSelectionUtil.selectGroupLines(-1, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef)
       end
 
       api.cmd.sendCommand(
@@ -188,7 +189,7 @@ local DeleteLineGroupButton = react.RegisterRecipe(
     end
 
     local showConfirmationPopup = function()
-      local viewer = feedbackViewerRef:get()
+      local viewer = userParams.feedbackViewerRef:get()
       if not viewer then
         return
       end
@@ -260,9 +261,6 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
           end
         end
 
-        if selectedCount == 0 then
-          return 0
-        end
         return selectedCount == #groupLines and 1 or -1
       end
     )
@@ -303,13 +301,6 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
     )
   end
 )
-
-local record LineGroupCellParams
-  feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
-  selectedGroupIdState: ReactStateT<integer>
-  lineManagerStateRef: ReactRefT<LineManagerState>
-  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
-end
 
 local LineGroupCell = react.RegisterRecipe(
   "LineGroupCell",
@@ -376,13 +367,7 @@ local LineGroupCell = react.RegisterRecipe(
                       LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
                       builtin.Component({meta = {class = "horizontal-spacer"}}),
                       ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
-                      DeleteLineGroupButton(
-                        groupId,
-                        userParams.selectedGroupIdState,
-                        userParams.lineManagerStateRef,
-                        userParams.vehicleManagerStateRef,
-                        userParams.feedbackViewerRef
-                      ),
+                      DeleteLineGroupButton(groupId, userParams),
                       LineGroupBalanceField(groupId),
                       LineCountField(groupId),
                     },
@@ -390,9 +375,10 @@ local LineGroupCell = react.RegisterRecipe(
                 ),
               }
             ),
-            isGroupExpanded:old() and LineGroupDetailsTable(
-              groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef
-            ) or nil,
+            isGroupExpanded:old()
+              and LineGroupDetailsTable(
+                groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef
+              ) or nil,
           }
         ),
       }
