@@ -10,6 +10,11 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local balanceChartUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
 
+local type ChartTypes = enum
+  "BALANCE_CHART"
+  "BALANCE_CHART_PER_LINE"
+end
+
 local chartHeight = 323
 
 local GroupBalanceBarChart = react.RegisterRecipe(
@@ -95,11 +100,67 @@ local GroupBalanceBarChart = react.RegisterRecipe(
   end
 )
 
+local GroupBalanceByLineChart = react.RegisterRecipe(
+  "GroupBalanceByLineChart",
+  function(): TreeNodeId
+    local chart = builtin.Chart(
+      {
+        meta = {
+          class = "font-scale-body",
+          styleSheet = styleutil.makeStyle(
+            {
+              size = {400, chartHeight},
+            }
+          ),
+        },
+        xAxisMarkers = {},
+        yAxisMarkers = {},
+        xAxisMin = 0,
+        xAxisMax = 1,
+        yAxisMin = 0,
+        yAxisMax = 1,
+        series = {},
+      }
+    )
+    return builtin.BoxLayout(
+      {
+        orientation = builtin.type.Orientation.Vertical,
+        children = {chart},
+      }
+    )
+  end
+)
+
+local function chartSelectButton(
+  currentSelection: ReactStateT<ChartTypes>, chartType: ChartTypes, iconPath: string, enabled: boolean, tooltip: string
+): TreeNodeId
+  return builtin.ToggleButton(
+    {
+      meta = {class = "chart-select-mode", tooltip = tooltip, enabled = enabled},
+      content = builtin.ImageView({path = iconPath, scaling = builtin.type.ImageViewScaling.AutoFit}),
+      value = currentSelection:old() == chartType and 1 or 0,
+      onValueChange = function(_: integer) currentSelection:set(chartType) end,
+    }
+  )
+end
+
+local function selectChartToDisplay(selectedChart: ChartTypes, groupId: integer): TreeNodeId
+  if selectedChart == "BALANCE_CHART" then
+    return GroupBalanceBarChart(groupId)
+  end
+  if selectedChart == "BALANCE_CHART_PER_LINE" then
+    return GroupBalanceByLineChart()
+  end
+
+  return GroupBalanceBarChart(groupId)
+end
+
 local LineGroupStatChart = react.RegisterRecipe(
   "LineGroupStatChart",
   function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
     local groupId = selectedGroupIdState:old()
     local isAnyGroupSelected = not (groupId == nil or groupId == -1)
+    local selectedChart: ReactStateT<ChartTypes> = react.useState("BALANCE_CHART")
 
     return builtin.BoxLayout(
       {
@@ -112,14 +173,28 @@ local LineGroupStatChart = react.RegisterRecipe(
                 {
                   orientation = builtin.type.Orientation.Horizontal,
                   children = {
-                    builtin.TextView({meta = {class = "font-scale-body, chart-title"}, text = _("Balance")}),
+                    builtin.Component({meta = {class = "horizontal-spacer"}}),
+                    chartSelectButton(
+                      selectedChart,
+                      "BALANCE_CHART",
+                      "bailando_line_group_manager_extension::/gui/icons/balance_chart.tga",
+                      isAnyGroupSelected,
+                      "See runing costs and income for group"
+                    ),
+                    chartSelectButton(
+                      selectedChart,
+                      "BALANCE_CHART_PER_LINE",
+                      "bailando_line_group_manager_extension::/gui/icons/stacked_chart.tga",
+                      isAnyGroupSelected,
+                      "See runing costs and income for group splitted by line"
+                    ),
                   },
                 }
               ),
             }
           ),
           builtin.Component({meta = {class = "actions-splitter"}}),
-          isAnyGroupSelected and GroupBalanceBarChart(groupId)
+          isAnyGroupSelected and selectChartToDisplay(selectedChart:old(), groupId)
             or builtin.Component({meta = {styleSheet = styleutil.makeStyle({size = {400, chartHeight}})}}),
         },
       }

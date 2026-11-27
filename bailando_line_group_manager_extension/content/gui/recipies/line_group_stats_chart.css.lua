@@ -28,6 +28,7 @@ function data()
     a("R::LineGroupStatChart R::Component!actions-top", {
         margin = { 1, 0, 1, 0 },
         size = { -1, 32 },
+        gravity = { -1, 0 },
     })
 
     a("R::LineGroupStatChart TextView!chart-title", {
