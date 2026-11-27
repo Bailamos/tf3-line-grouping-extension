@@ -10,6 +10,8 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local balanceChartUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
 
+local chartHeight = 323
+
 local GroupBalanceBarChart = react.RegisterRecipe(
   "GroupBalanceBarChart",
   function(groupId: integer): TreeNodeId
@@ -44,7 +46,7 @@ local GroupBalanceBarChart = react.RegisterRecipe(
           class = "font-scale-body",
           styleSheet = styleutil.makeStyle(
             {
-              size = {400, 323},
+              size = {400, chartHeight},
             }
           ),
         },
@@ -117,7 +119,8 @@ local LineGroupStatChart = react.RegisterRecipe(
             }
           ),
           builtin.Component({meta = {class = "actions-splitter"}}),
-          isAnyGroupSelected and GroupBalanceBarChart(groupId) or nil,
+          isAnyGroupSelected and GroupBalanceBarChart(groupId)
+            or builtin.Component({meta = {styleSheet = styleutil.makeStyle({size = {400, chartHeight}})}}),
         },
       }
     )
