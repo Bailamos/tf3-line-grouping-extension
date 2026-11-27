@@ -9,9 +9,15 @@ end
 local function niceStep(value: number): number
   local magnitude = 10 ^ math.floor(math.log(value) / math.log(10))
   local fraction = value / magnitude
-  if fraction <= 1 then return magnitude end
-  if fraction <= 2 then return 2 * magnitude end
-  if fraction <= 5 then return 5 * magnitude end
+  if fraction <= 1 then
+    return magnitude
+  end
+  if fraction <= 2 then
+    return 2 * magnitude
+  end
+  if fraction <= 5 then
+    return 5 * magnitude
+  end
   return 10 * magnitude
 end
 
@@ -43,7 +49,9 @@ end
 
 local function combineBalanceChartResultsForLines(charts: {ChartResult}): BalanceChartData
   if #charts == 0 then
-    return {xRange = {0, 1}, yRange = {0, 1}, series = {}, xMarkers = {}, yMarkers = {0, 0.5, 1}, numPotentialGroups = 0}
+    return {
+      xRange = {0, 1}, yRange = {0, 1}, series = {}, xMarkers = {}, yMarkers = {0, 0.5, 1}, numPotentialGroups = 0
+    }
   end
 
   local first = charts[1]
@@ -96,4 +104,18 @@ local function combineBalanceChartResultsForLines(charts: {ChartResult}): Balanc
   return result
 end
 
-return {combineBalanceChartResultsForLines = combineBalanceChartResultsForLines}
+local function getIncomeFromChart(chart: ChartResult): number
+  local income = chart.series[1]
+  return income and income[2] and income[2][1]
+end
+
+local function getRunningCostsFromChart(chart: ChartResult): number
+  local runningCosts = chart.series[2]
+  return runningCosts and runningCosts[2] and runningCosts[2][1]
+end
+
+return {
+  combineBalanceChartResultsForLines = combineBalanceChartResultsForLines,
+  getIncomeFromChart = getIncomeFromChart,
+  getRunningCostsFromChart = getRunningCostsFromChart,
+}

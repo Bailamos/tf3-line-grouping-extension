@@ -100,32 +100,74 @@ local GroupBalanceBarChart = react.RegisterRecipe(
   end
 )
 
+local record LineDetails
+  name: string
+  income: number
+  runningCosts: number
+end
+
 local GroupBalanceByLineChart = react.RegisterRecipe(
   "GroupBalanceByLineChart",
-  function(): TreeNodeId
-    local chart = builtin.Chart(
+  function(groupId: integer): TreeNodeId
+    local config: ChartConfig = api.type.ChartConfig.new()
+    config.count = 1
+    config.yStepScale = 1.5
+    config.minCount = 1
+
+    local lineDetailsState: ReactStateT<{LineDetails}> = engine_react_util.useStepState(
+      function(): {LineDetails}
+        local lineDetails: {LineDetails} = {}
+
+        for _, lineId in ipairs(lineGroupsUtil.getLineIdsForGroup(groupId)) do
+          local name = api.engine.util.getEntityName(lineId)
+          local line = entity_util.makeEntityAndRevision(lineId).entity
+          local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
+
+          if name then
+            lineDetails[#lineDetails + 1] = {
+              name = name,
+              income = balanceChartUtil.getIncomeFromChart(lineAccountChart),
+              runningCosts = balanceChartUtil.getRunningCostsFromChart(lineAccountChart),
+            }
+          end
+        end
+
+        return lineDetails
+      end
+    )
+
+    local rows: {TreeNodeId} = {}
+    for _, details in ipairs(lineDetailsState:old()) do
+      rows[#rows + 1] = builtin.TextView(
+        {
+          text = details.name .. "," .. details.income .. "," .. details.runningCosts,
+          meta = {class = "font-scale-body"},
+        }
+      )
+    end
+    if #rows == 0 then
+      rows[1] = builtin.TextView({text = "No lines in this group", meta = {class = "font-scale-body"}})
+    end
+
+    local scrollArea = builtin.ScrollArea(
       {
         meta = {
-          class = "font-scale-body",
-          styleSheet = styleutil.makeStyle(
-            {
-              size = {400, chartHeight},
-            }
-          ),
+          styleSheet = styleutil.makeStyle({size = {400, chartHeight}}),
         },
-        xAxisMarkers = {},
-        yAxisMarkers = {},
-        xAxisMin = 0,
-        xAxisMax = 1,
-        yAxisMin = 0,
-        yAxisMax = 1,
-        series = {},
+        horizontalPolicy = builtin.type.ScrollBarPolicy.AlwaysOff,
+        verticalPolicy = builtin.type.ScrollBarPolicy.AsNeeded,
+        content = builtin.Component(
+          {
+            layout = builtin.BoxLayout({orientation = builtin.type.Orientation.Vertical, children = rows}),
+          }
+        ),
       }
     )
+
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Vertical,
-        children = {chart},
+        children = {scrollArea},
       }
     )
   end
@@ -149,7 +191,7 @@ local function selectChartToDisplay(selectedChart: ChartTypes, groupId: integer)
     return GroupBalanceBarChart(groupId)
   end
   if selectedChart == "BALANCE_CHART_PER_LINE" then
-    return GroupBalanceByLineChart()
+    return GroupBalanceByLineChart(groupId)
   end
 
   return GroupBalanceBarChart(groupId)
