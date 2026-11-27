@@ -106,16 +106,23 @@ end
 
 local function getIncomeFromChart(chart: ChartResult): number
   local income = chart.series[1]
-  return income and income[2] and income[2][1]
+  return income and income[2] and income[2][#income[2]]
 end
 
 local function getRunningCostsFromChart(chart: ChartResult): number
   local runningCosts = chart.series[2]
-  return runningCosts and runningCosts[2] and runningCosts[2][1]
+  return runningCosts and runningCosts[2] and runningCosts[2][#runningCosts[2]]
+end
+
+local function getYearFromChart(chart: ChartResult): integer
+  local income = chart.series[1]
+  local x = income and income[1] and income[1][#income[1]]
+  return x and math.floor(x)
 end
 
 return {
   combineBalanceChartResultsForLines = combineBalanceChartResultsForLines,
   getIncomeFromChart = getIncomeFromChart,
   getRunningCostsFromChart = getRunningCostsFromChart,
+  getYearFromChart = getYearFromChart,
 }

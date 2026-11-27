@@ -105,6 +105,7 @@ local record LineDetails
   name: string
   income: number
   runningCosts: number
+  year: string
 end
 
 local function balanceBarRow(
@@ -150,7 +151,7 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
   "GroupBalanceByLineChart",
   function(groupId: integer): TreeNodeId
     local config: ChartConfig = api.type.ChartConfig.new()
-    config.count = 1
+    config.count = 5
     config.yStepScale = 1.5
     config.minCount = 1
 
@@ -164,10 +165,12 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
           local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
 
           if name then
+            local period = balanceChartUtil.getYearFromChart(lineAccountChart)
             lineDetails[#lineDetails + 1] = {
               name = name,
               income = balanceChartUtil.getIncomeFromChart(lineAccountChart),
               runningCosts = balanceChartUtil.getRunningCostsFromChart(lineAccountChart),
+              year = period and api.engine.util.chart.getChartLabel(config, period, false),
             }
           end
         end
@@ -200,7 +203,9 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
             {
               orientation = builtin.type.Orientation.Vertical,
               children = {
-                builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                builtin.TextView(
+                  {text = details.name .. " (" .. details.year .. ")", meta = {class = "font-scale-body"}}
+                ),
                 balanceBarRow("Income", details.income, maxAmount, incomeColor, "balance-positive"),
                 balanceBarRow("Running Costs", details.runningCosts, maxAmount, costsColor, "balance-negative"),
               },
@@ -261,6 +266,36 @@ local function selectChartToDisplay(selectedChart: ChartTypes, groupId: integer)
   return GroupBalanceBarChart(groupId)
 end
 
+local function periodSelectButton(): TreeNodeId
+  return builtin.BoxLayout(
+    {
+      orientation = builtin.type.Orientation.Horizontal,
+      children = {
+        builtin.Button(
+          {
+            meta = {tooltip = "Previous year"},
+            content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+            onClick = function() end,
+          }
+        ),
+        builtin.TextView(
+          {
+            text = "1995",
+            meta = {class = "font-scale-body"},
+          }
+        ),
+        builtin.Button(
+          {
+            meta = {tooltip = "Next year"},
+            content = builtin.TextView({text = ">", meta = {class = "font-scale-body"}}),
+            onClick = function() end,
+          }
+        ),
+      },
+    }
+  )
+end
+
 local LineGroupStatChart = react.RegisterRecipe(
   "LineGroupStatChart",
   function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
@@ -279,6 +314,7 @@ local LineGroupStatChart = react.RegisterRecipe(
                 {
                   orientation = builtin.type.Orientation.Horizontal,
                   children = {
+                    periodSelectButton(),
                     builtin.Component({meta = {class = "horizontal-spacer"}}),
                     chartSelectButton(
                       selectedChart,
