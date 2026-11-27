@@ -9,6 +9,7 @@ local defaultColors = api.gui.genericRep.findAndGet("::/gui/main/default_colors.
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local balanceChartUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
+local financeUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/finance_util.tl") as FinanceUtil
 
 local type ChartTypes = enum
   "BALANCE_CHART"
@@ -106,6 +107,45 @@ local record LineDetails
   runningCosts: number
 end
 
+local function balanceBarRow(
+  label: string, amount: number, maxAmount: number, color: Vec4f, amountClass: string
+): TreeNodeId
+  local fraction: number = 0
+  if amount and maxAmount > 0 then
+    fraction = math.abs(amount) / maxAmount
+  end
+
+  local amountText = amount and financeUtil.formatMoney(amount) or "—"
+  return builtin.Component(
+    {
+      layout = builtin.BoxLayout(
+        {
+          orientation = builtin.type.Orientation.Horizontal,
+          children = {
+            builtin.ProgressBar(
+              {
+                meta = {
+                  class = "line-balance-bar",
+                  styleSheet = styleutil.makeStyle({size = {-1, 8}, color = color}),
+                  tooltip = label .. " " .. amountText,
+                },
+                value = fraction,
+                applyGradient = false,
+              }
+            ),
+            builtin.TextView(
+              {
+                text = amountText,
+                meta = {class = "font-scale-body, line-balance-amount, " .. amountClass},
+              }
+            ),
+          },
+        }
+      ),
+    }
+  )
+end
+
 local GroupBalanceByLineChart = react.RegisterRecipe(
   "GroupBalanceByLineChart",
   function(groupId: integer): TreeNodeId
@@ -136,12 +176,36 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
       end
     )
 
+    local lines = lineDetailsState:old()
+    local maxAmount: number = 0
+    for _, details in ipairs(lines) do
+      local income: number = details.income or 0
+      local runningCosts: number = details.runningCosts or 0
+      maxAmount = math.max(maxAmount, math.abs(income), math.abs(runningCosts))
+    end
+
+    local incomeColor = color_util.toVec4(defaultColors.Positive)
+    local costsColor = color_util.toVec4(defaultColors.Negative)
     local rows: {TreeNodeId} = {}
-    for _, details in ipairs(lineDetailsState:old()) do
-      rows[#rows + 1] = builtin.TextView(
+
+    rows[#rows + 1] = builtin.Component({meta = {class = "line-balance-spacer"}})
+    for index, details in ipairs(lines) do
+      if index > 1 then
+        rows[#rows + 1] = builtin.Component({meta = {class = "line-balance-spacer"}})
+      end
+      rows[#rows + 1] = builtin.Component(
         {
-          text = details.name .. "," .. details.income .. "," .. details.runningCosts,
-          meta = {class = "font-scale-body"},
+          meta = {class = "line-balance-row"},
+          layout = builtin.BoxLayout(
+            {
+              orientation = builtin.type.Orientation.Vertical,
+              children = {
+                builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                balanceBarRow("Income", details.income, maxAmount, incomeColor, "balance-positive"),
+                balanceBarRow("Running Costs", details.runningCosts, maxAmount, costsColor, "balance-negative"),
+              },
+            }
+          ),
         }
       )
     end
