@@ -179,14 +179,14 @@ local LineGroupStatChart = react.RegisterRecipe(
                       "BALANCE_CHART",
                       "bailando_line_group_manager_extension::/gui/icons/balance_chart.tga",
                       isAnyGroupSelected,
-                      "See runing costs and income for group"
+                      "Show running costs and income for group"
                     ),
                     chartSelectButton(
                       selectedChart,
                       "BALANCE_CHART_PER_LINE",
                       "bailando_line_group_manager_extension::/gui/icons/stacked_chart.tga",
                       isAnyGroupSelected,
-                      "See runing costs and income for group splitted by line"
+                      "Show running costs and income for group splitted by line"
                     ),
                   },
                 }
