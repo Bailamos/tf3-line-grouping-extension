@@ -2,21 +2,17 @@ local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local color_util = ug_require("::/gui/main/color_util.tl") as ColorUtil
 local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
-local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl") as LineGroupsUtil
+local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
+  as LineGroupsUtil
 local entity_util = ug_require("::/scripts/entity_util.tl") as EntityUtil
 local defaultColors = api.gui.genericRep.findAndGet("::/gui/main/default_colors.gres").data as DefaultColors
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local balanceChartUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/balance_chart_util.tl")
   as BalanceChartUtil
 
-local LineGroupStatChart = react.RegisterRecipe(
-  "LineGroupStatChart",
-  function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
-    local groupId = selectedGroupIdState:old()
-    if groupId == nil or groupId == -1 then
-      return nil
-    end
-
+local GroupBalanceBarChart = react.RegisterRecipe(
+  "GroupBalanceBarChart",
+  function(groupId: integer): TreeNodeId
     local config: ChartConfig = api.type.ChartConfig.new()
     config.count = 5
     config.yStepScale = 1.5
@@ -41,13 +37,14 @@ local LineGroupStatChart = react.RegisterRecipe(
 
     local lineGroupAccountChart = lineGroupAccountChartState:old()
     local isLineGroupChartEmpty = lineGroupAccountChart.numPotentialGroups == 0
+
     local chart = builtin.Chart(
       {
         meta = {
           class = "font-scale-body",
           styleSheet = styleutil.makeStyle(
             {
-              size = {400, 360},
+              size = {400, 323},
             }
           ),
         },
@@ -91,6 +88,37 @@ local LineGroupStatChart = react.RegisterRecipe(
       {
         orientation = builtin.type.Orientation.Vertical,
         children = {chart},
+      }
+    )
+  end
+)
+
+local LineGroupStatChart = react.RegisterRecipe(
+  "LineGroupStatChart",
+  function(selectedGroupIdState: ReactStateT<integer>): TreeNodeId
+    local groupId = selectedGroupIdState:old()
+    local isAnyGroupSelected = not (groupId == nil or groupId == -1)
+
+    return builtin.BoxLayout(
+      {
+        orientation = builtin.type.Orientation.Vertical,
+        children = {
+          builtin.Component(
+            {
+              meta = {class = "actions-top"},
+              layout = builtin.BoxLayout(
+                {
+                  orientation = builtin.type.Orientation.Horizontal,
+                  children = {
+                    builtin.TextView({meta = {class = "font-scale-body, chart-title"}, text = _("Balance")}),
+                  },
+                }
+              ),
+            }
+          ),
+          builtin.Component({meta = {class = "actions-splitter"}}),
+          isAnyGroupSelected and GroupBalanceBarChart(groupId) or nil,
+        },
       }
     )
   end
