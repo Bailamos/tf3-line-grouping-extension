@@ -10,6 +10,7 @@ local LineGroupDetailsTable = ug_require(
 ) as Recipe3<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+local financeUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/finance_util.tl") as FinanceUtil
 
 local LineGroupBalanceField = react.RegisterRecipe(
   "LineGroupBalanceField",
@@ -30,11 +31,10 @@ local LineGroupBalanceField = react.RegisterRecipe(
           balance = balance + api.engine.util.finance.calculateBalance({lineId}, fromTime, toTime, true)
         end
 
-        return balance / 1000
+        return balance
       end
     )
 
-    local sign = groupBalance:old() < 0 and "-" or "+"
     return builtin.FloatingLayout(
       {
         children = {
@@ -44,7 +44,7 @@ local LineGroupBalanceField = react.RegisterRecipe(
               v = 0.5,
               item = builtin.TextView(
                 {
-                  text = string.format("%s$%.1fk", sign, math.abs(groupBalance:old())),
+                  text = financeUtil.formatMoney(groupBalance:old()),
                   meta = {
                     class = groupBalance:old() > 0 and "balance-positive"
                       or groupBalance:old() < 0 and "balance-negative"
