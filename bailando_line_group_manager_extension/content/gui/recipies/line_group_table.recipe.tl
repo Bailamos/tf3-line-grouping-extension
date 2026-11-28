@@ -1,6 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
@@ -415,6 +416,8 @@ local LineGroupsTable = react.RegisterRecipe(
       return groupName ~= nil and lang_util.stringContains(groupName, searchText)
     end
 
+    local lineGroups = lineGroupTableState:old()
+    local hasAnyLineGroups = #lineGroups > 0
     local dataTable = builtin.DataTable(
       {
         disableSortKey = true,
@@ -427,7 +430,7 @@ local LineGroupsTable = react.RegisterRecipe(
             }
           ),
         },
-        rowKeys = lineGroupTableState:old(),
+        rowKeys = lineGroups,
         scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeeded,
         scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
         keyboardNavigation = false,
@@ -464,7 +467,19 @@ local LineGroupsTable = react.RegisterRecipe(
                   }
                 ),
                 builtin.Component({meta = {class = "actions-splitter"}}),
-                dataTable,
+                hasAnyLineGroups and dataTable
+                  or builtin.TextView(
+                    {
+                      text = "No line group exists.",
+                      meta = {
+                        class = "font-scale-body",
+                        styleSheet = styleutil.makeStyle({
+                          size = {400, 441},
+                          textAlignment = {0.5, 0.5},
+                        }),
+                      },
+                    }
+                  ),
               },
             }
           ),
