@@ -149,7 +149,7 @@ end
 
 local GroupBalanceByLineChart = react.RegisterRecipe(
   "GroupBalanceByLineChart",
-  function(groupId: integer): TreeNodeId
+  function(groupId: integer, _currentPeriod: ReactStateT<integer>): TreeNodeId
     local config: ChartConfig = api.type.ChartConfig.new()
     config.count = 5
     config.yStepScale = 1.5
@@ -255,18 +255,21 @@ local function chartSelectButton(
   )
 end
 
-local function selectChartToDisplay(selectedChart: ChartTypes, groupId: integer): TreeNodeId
+local function selectChartToDisplay(
+  selectedChart: ChartTypes, groupId: integer, currentPeriod: ReactStateT<integer>
+): TreeNodeId
   if selectedChart == "BALANCE_CHART" then
     return GroupBalanceBarChart(groupId)
   end
   if selectedChart == "BALANCE_CHART_PER_LINE" then
-    return GroupBalanceByLineChart(groupId)
+    return GroupBalanceByLineChart(groupId, currentPeriod)
   end
 
   return GroupBalanceBarChart(groupId)
 end
 
-local function periodSelectButton(): TreeNodeId
+local function periodSelectButton(periodState: ReactStateT<integer>): TreeNodeId
+  local year = periodState:old()
   return builtin.BoxLayout(
     {
       orientation = builtin.type.Orientation.Horizontal,
@@ -275,12 +278,12 @@ local function periodSelectButton(): TreeNodeId
           {
             meta = {tooltip = "Previous year"},
             content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
-            onClick = function() end,
+            onClick = function() periodState:set(year - 1) end,
           }
         ),
         builtin.TextView(
           {
-            text = "1995",
+            text = tostring(year),
             meta = {class = "font-scale-body"},
           }
         ),
@@ -288,7 +291,7 @@ local function periodSelectButton(): TreeNodeId
           {
             meta = {tooltip = "Next year"},
             content = builtin.TextView({text = ">", meta = {class = "font-scale-body"}}),
-            onClick = function() end,
+            onClick = function() periodState:set(year + 1) end,
           }
         ),
       },
@@ -303,6 +306,12 @@ local LineGroupStatChart = react.RegisterRecipe(
     local isAnyGroupSelected = not (groupId == nil or groupId == -1)
     local selectedChart: ReactStateT<ChartTypes> = react.useState("BALANCE_CHART")
 
+    local gameTime: Engine.Component.GameTime = api.engine.getComponent(
+      api.engine.util.getWorld(), api.type.ComponentType.GAME_TIME
+    )
+    local currentYear = api.engine.util.getCalendarDate(gameTime.gameTime).year
+    local currentPeriod: ReactStateT<integer> = react.useState(currentYear)
+
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Vertical,
@@ -314,7 +323,7 @@ local LineGroupStatChart = react.RegisterRecipe(
                 {
                   orientation = builtin.type.Orientation.Horizontal,
                   children = {
-                    periodSelectButton(),
+                    periodSelectButton(currentPeriod),
                     builtin.Component({meta = {class = "horizontal-spacer"}}),
                     chartSelectButton(
                       selectedChart,
@@ -336,7 +345,7 @@ local LineGroupStatChart = react.RegisterRecipe(
             }
           ),
           builtin.Component({meta = {class = "actions-splitter"}}),
-          isAnyGroupSelected and selectChartToDisplay(selectedChart:old(), groupId)
+          isAnyGroupSelected and selectChartToDisplay(selectedChart:old(), groupId, currentPeriod)
             or builtin.Component({meta = {styleSheet = styleutil.makeStyle({size = {400, chartHeight}})}}),
         },
       }
