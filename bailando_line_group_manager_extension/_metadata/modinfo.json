@@ -15,7 +15,8 @@
     "name": "Line Group Manager",
     "summary": "Organize transport lines into groups and monitor their combined performance and statistics.",
     "tags": [
-        "Script Mod"
+        "Script Mod",
+        "Misc"
     ],
     "url": ""
 }
