@@ -29,6 +29,10 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
+    a("R::LineGroupStatChart TextView!chart-empty-message", {
+        textAlignment = { 0.5, 0.5 },
+    })
+
     a("R::LineGroupStatChart R::Component!line-balance-row", {
         backgroundImage1 = {
             fileName = "::/gui/builtin/button/compact_surface.tga",

@@ -376,7 +376,15 @@ local LineGroupStatChart = react.RegisterRecipe(
           ),
           builtin.Component({meta = {class = "actions-splitter"}}),
           isAnyGroupSelected and selectChartToDisplay(chartType, groupId, selectedYearState)
-            or builtin.Component({meta = {styleSheet = styleutil.makeStyle({size = {400, chartHeight}})}}),
+            or builtin.TextView(
+              {
+                text = "Select a group.",
+                meta = {
+                  class = "font-scale-body, chart-empty-message",
+                  styleSheet = styleutil.makeStyle({size = {400, chartHeight}}),
+                },
+              }
+            ),
         },
       }
     )
