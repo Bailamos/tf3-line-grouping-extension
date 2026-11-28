@@ -57,6 +57,10 @@ function data()
         size = { -1, 5 },
     })
 
+    a("R::LineGroupStatChart R::Component!line-balance-color", {
+        margin = { 4, 4, 4, 0 },
+    })
+
     a("R::LineGroupStatChart ProgressBar!line-balance-bar", {
         gravity = { -1, 0.5 },
         margin = { 8, 0, 0 , 0}
@@ -67,7 +71,6 @@ function data()
         minSize = { 120, -1 },
         gravity = { 1, 0.5 },
         textAlignment = { 1, 0.5},
-        -- margin = { 8, 0, 0, 0 },
     })
 
     a("R::LineGroupStatChart TextView!line-balance-amount!balance-positive", {

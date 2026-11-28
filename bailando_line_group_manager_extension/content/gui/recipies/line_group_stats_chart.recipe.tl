@@ -102,6 +102,7 @@ local GroupBalanceBarChart = react.RegisterRecipe(
 
 local record LineDetails
   name: string
+  color: Vec4f
   income: number
   runningCosts: number
 end
@@ -165,8 +166,12 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
           local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
 
           if name then
+            local colorComponent = api.engine.getComponent(lineId, api.type.ComponentType.COLOR)
+              as Engine.Component.Color
             lineDetails[#lineDetails + 1] = {
               name = name,
+              color = colorComponent and api.type.Vec4f.new(colorComponent.color, 1)
+                or color_util.toVec4(defaultColors.Invisible),
               income = balanceChartUtil.getIncomeForYearFromChart(lineAccountChart, year, config),
               runningCosts = balanceChartUtil.getRunningCostsForYearFromChart(lineAccountChart, year, config),
             }
@@ -201,7 +206,22 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
             {
               orientation = builtin.type.Orientation.Vertical,
               children = {
-                builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                builtin.BoxLayout(
+                  {
+                    orientation = builtin.type.Orientation.Horizontal,
+                    children = {
+                      builtin.Component(
+                        {
+                          meta = {
+                            class = "color-dot-view, line-balance-color",
+                            styleSheet = styleutil.makeStyle({backgroundColor1 = details.color}),
+                          },
+                        }
+                      ),
+                      builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                    },
+                  }
+                ),
                 balanceBarRow("Income", details.income, maxAmount, incomeColor, "balance-positive"),
                 balanceBarRow("Running Costs", details.runningCosts, maxAmount, costsColor, "balance-negative"),
               },
