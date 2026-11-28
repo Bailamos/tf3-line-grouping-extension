@@ -167,6 +167,10 @@ function data()
         gravity = { -1, 0.5 },
     })
 
+    a("R::LineGroupsTable TextView!line-group-empty-message", {
+        textAlignment = { 0.5, 0.5 },
+    })
+
     a([[R::LineGroupsTable R::LineGroupCell,
         R::LineGroupsTable R::LineGroupCell!highlight,
         R::LineGroupsTable R::LineGroupCell R::Component!line-group-header]], {

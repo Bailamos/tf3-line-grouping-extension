@@ -472,11 +472,8 @@ local LineGroupsTable = react.RegisterRecipe(
                     {
                       text = "No line group exists.",
                       meta = {
-                        class = "font-scale-body",
-                        styleSheet = styleutil.makeStyle({
-                          size = {400, 441},
-                          textAlignment = {0.5, 0.5},
-                        }),
+                        class = "font-scale-body, line-group-empty-message",
+                        styleSheet = styleutil.makeStyle({size = {400, 441}}),
                       },
                     }
                   ),
