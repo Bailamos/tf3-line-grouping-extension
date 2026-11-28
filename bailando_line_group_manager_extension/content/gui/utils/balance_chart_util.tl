@@ -9,9 +9,15 @@ end
 local function niceStep(value: number): number
   local magnitude = 10 ^ math.floor(math.log(value) / math.log(10))
   local fraction = value / magnitude
-  if fraction <= 1 then return magnitude end
-  if fraction <= 2 then return 2 * magnitude end
-  if fraction <= 5 then return 5 * magnitude end
+  if fraction <= 1 then
+    return magnitude
+  end
+  if fraction <= 2 then
+    return 2 * magnitude
+  end
+  if fraction <= 5 then
+    return 5 * magnitude
+  end
   return 10 * magnitude
 end
 
@@ -43,7 +49,9 @@ end
 
 local function combineBalanceChartResultsForLines(charts: {ChartResult}): BalanceChartData
   if #charts == 0 then
-    return {xRange = {0, 1}, yRange = {0, 1}, series = {}, xMarkers = {}, yMarkers = {0, 0.5, 1}, numPotentialGroups = 0}
+    return {
+      xRange = {0, 1}, yRange = {0, 1}, series = {}, xMarkers = {}, yMarkers = {0, 0.5, 1}, numPotentialGroups = 0
+    }
   end
 
   local first = charts[1]
@@ -96,4 +104,28 @@ local function combineBalanceChartResultsForLines(charts: {ChartResult}): Balanc
   return result
 end
 
-return {combineBalanceChartResultsForLines = combineBalanceChartResultsForLines}
+local function getAmountForYear(series: {{number}}, year: integer, config: ChartConfig): number
+  if series and series[1] and series[2] then
+    for index, bucket in ipairs(series[1]) do
+      local yearLabel = api.engine.util.chart.getChartLabel(config, math.floor(bucket), false)
+      if tonumber(yearLabel) == year then
+        return series[2][index]
+      end
+    end
+  end
+  return nil
+end
+
+local function getIncomeForYearFromChart(chart: ChartResult, year: integer, config: ChartConfig): number
+  return getAmountForYear(chart.series[1], year, config)
+end
+
+local function getRunningCostsForYearFromChart(chart: ChartResult, year: integer, config: ChartConfig): number
+  return getAmountForYear(chart.series[2], year, config)
+end
+
+return {
+  combineBalanceChartResultsForLines = combineBalanceChartResultsForLines,
+  getIncomeForYearFromChart = getIncomeForYearFromChart,
+  getRunningCostsForYearFromChart = getRunningCostsForYearFromChart,
+}
