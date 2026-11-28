@@ -265,7 +265,7 @@ local function selectChartToDisplay(
   return GroupBalanceBarChart(groupId)
 end
 
-local function yearSelectButton(selectedYearState: ReactStateT<integer>): TreeNodeId
+local function yearSelectButton(selectedYearState: ReactStateT<integer>, minYear: integer, maxYear: integer): TreeNodeId
   local year = selectedYearState:old()
   return builtin.BoxLayout(
     {
@@ -275,7 +275,11 @@ local function yearSelectButton(selectedYearState: ReactStateT<integer>): TreeNo
           {
             meta = {tooltip = "Previous year"},
             content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
-            onClick = function() selectedYearState:set(year - 1) end,
+            onClick = function()
+              if year - 1 > minYear and year - 1 >= 1900 then
+                selectedYearState:set(year - 1)
+              end
+            end,
           }
         ),
         builtin.TextView(
@@ -288,7 +292,11 @@ local function yearSelectButton(selectedYearState: ReactStateT<integer>): TreeNo
           {
             meta = {tooltip = "Next year"},
             content = builtin.TextView({text = ">", meta = {class = "font-scale-body"}}),
-            onClick = function() selectedYearState:set(year + 1) end,
+            onClick = function()
+              if year + 1 <= maxYear then
+                selectedYearState:set(year + 1)
+              end
+            end,
           }
         ),
       },
@@ -308,6 +316,29 @@ local LineGroupStatChart = react.RegisterRecipe(
     )
     local currentYear = api.engine.util.getCalendarDate(gameTime.gameTime).year
     local selectedYearState: ReactStateT<integer> = react.useState(currentYear)
+    local chartType = selectedChart:old()
+
+    local chartActions: {TreeNodeId} = {
+      builtin.Component({meta = {class = "horizontal-spacer"}}),
+      chartSelectButton(
+        selectedChart,
+        "BALANCE_CHART",
+        "bailando_line_group_manager_extension::/gui/icons/balance_chart.tga",
+        isAnyGroupSelected,
+        "Show running costs and income for group"
+      ),
+      chartSelectButton(
+        selectedChart,
+        "BALANCE_CHART_PER_LINE",
+        "bailando_line_group_manager_extension::/gui/icons/stacked_chart.tga",
+        isAnyGroupSelected,
+        "Show running costs and income for group splitted by line"
+      ),
+    }
+
+    if chartType == "BALANCE_CHART_PER_LINE" then
+      table.insert(chartActions, 1, yearSelectButton(selectedYearState, currentYear - 5, currentYear))
+    end
 
     return builtin.BoxLayout(
       {
@@ -319,30 +350,13 @@ local LineGroupStatChart = react.RegisterRecipe(
               layout = builtin.BoxLayout(
                 {
                   orientation = builtin.type.Orientation.Horizontal,
-                  children = {
-                    yearSelectButton(selectedYearState),
-                    builtin.Component({meta = {class = "horizontal-spacer"}}),
-                    chartSelectButton(
-                      selectedChart,
-                      "BALANCE_CHART",
-                      "bailando_line_group_manager_extension::/gui/icons/balance_chart.tga",
-                      isAnyGroupSelected,
-                      "Show running costs and income for group"
-                    ),
-                    chartSelectButton(
-                      selectedChart,
-                      "BALANCE_CHART_PER_LINE",
-                      "bailando_line_group_manager_extension::/gui/icons/stacked_chart.tga",
-                      isAnyGroupSelected,
-                      "Show running costs and income for group splitted by line"
-                    ),
-                  },
+                  children = chartActions,
                 }
               ),
             }
           ),
           builtin.Component({meta = {class = "actions-splitter"}}),
-          isAnyGroupSelected and selectChartToDisplay(selectedChart:old(), groupId, selectedYearState)
+          isAnyGroupSelected and selectChartToDisplay(chartType, groupId, selectedYearState)
             or builtin.Component({meta = {styleSheet = styleutil.makeStyle({size = {400, chartHeight}})}}),
         },
       }
