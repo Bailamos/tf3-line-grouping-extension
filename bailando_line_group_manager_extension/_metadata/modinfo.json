@@ -10,11 +10,6 @@
             "description": "Organize your Transport Fever 3 network with custom line groups directly in the Line Manager. Group feeder and main routes by town, cargo chain, or region, then see how they perform together and compare the finances of individual lines.\n\nFeatures\n- Create a group from selected lines or add them to an existing group.\n- Search groups by name and expand them to see their member lines.\n- Select an entire group or toggle individual lines from the group list.\n- See each group’s combined balance over the past in-game year.\n- View running costs and income for the whole group or break them down by line and year.\n- Rename lines, locate them on the map, or remove them from a group directly from the group list.\n- Rename or delete groups while keeping their transport lines intact.",
             "name": "Line Group Manager",
             "summary": "Organize transport lines into groups and monitor their combined performance and statistics."
-        },
-        "pl": {
-            "description": "Uporządkuj swoją sieć w Transport Fever 3, tworząc własne grupy bezpośrednio w menedżerze linii. Grupuj linie dowozowe i główne według miejscowości, łańcucha dostaw lub regionu, aby śledzić ich wspólne wyniki i porównywać finanse poszczególnych linii.\n\nFunkcje\n- Twórz grupy z zaznaczonych linii lub dodawaj je do istniejących grup.\n- Szukaj grup według nazwy i rozwijaj je, aby zobaczyć przypisane linie.\n- Zaznaczaj całe grupy albo zaznaczaj i odznaczaj pojedyncze linie z listy grupy.\n- Sprawdzaj łączne saldo grupy za ostatni rok w grze.\n- Przeglądaj koszty eksploatacji i przychody całej grupy lub sprawdzaj je według linii i roku.\n- Zmieniaj nazwy linii, odnajduj je na mapie i usuwaj je z grup bezpośrednio z listy.\n- Zmieniaj nazwy grup i usuwaj grupy, zachowując należące do nich linie.",
-            "name": "Manadżer grupowania linii",
-            "summary": "Grupuj linie transportowe i monitoruj ich laczne statystyki oraz wydajnosc."
         }
     },
     "name": "Line Group Manager",
