@@ -178,6 +178,14 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
           end
         end
 
+        table.sort(lineDetails, function(a: LineDetails, b: LineDetails): boolean
+          local costsA = math.abs(a.runningCosts or 0) as number
+          local costsB = math.abs(b.runningCosts or 0) as number
+          local balanceA = (a.income or 0) - costsA
+          local balanceB = (b.income or 0) - costsB
+          return balanceA > balanceB
+        end)
+
         return lineDetails
       end
     )
