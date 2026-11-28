@@ -33,7 +33,6 @@ local GroupBalanceBarChart = react.RegisterRecipe(
         for _, lineId in ipairs(groupLines) do
           local line = entity_util.makeEntityAndRevision(lineId).entity
           local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
-
           lineCharts[#lineCharts + 1] = lineAccountChart
         end
 
@@ -62,8 +61,8 @@ local GroupBalanceBarChart = react.RegisterRecipe(
         yAxisLabelFormatter = function(value: number): string return api.util.formatMoney(math.floor(value)) end,
         xAxisMarkers = lineGroupAccountChart.xMarkers,
         yAxisMarkers = lineGroupAccountChart.yMarkers,
-        xAxisMin = 0,
-        xAxisMax = 6,
+        xAxisMin = lineGroupAccountChart.xMarkers[1],
+        xAxisMax = lineGroupAccountChart.xMarkers[#lineGroupAccountChart.xMarkers],
         yAxisMin = 0,
         yAxisMax = math.max(table.unpack(lineGroupAccountChart.yMarkers)),
         series = isLineGroupChartEmpty and {}
@@ -103,6 +102,7 @@ local GroupBalanceBarChart = react.RegisterRecipe(
 
 local record LineDetails
   name: string
+  color: Vec4f
   income: number
   runningCosts: number
 end
@@ -166,8 +166,12 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
           local lineAccountChart = api.engine.util.finance.getAccountChart(line, config)
 
           if name then
+            local colorComponent = api.engine.getComponent(lineId, api.type.ComponentType.COLOR)
+              as Engine.Component.Color
             lineDetails[#lineDetails + 1] = {
               name = name,
+              color = colorComponent and api.type.Vec4f.new(colorComponent.color, 1)
+                or color_util.toVec4(defaultColors.Invisible),
               income = balanceChartUtil.getIncomeForYearFromChart(lineAccountChart, year, config),
               runningCosts = balanceChartUtil.getRunningCostsForYearFromChart(lineAccountChart, year, config),
             }
@@ -202,7 +206,22 @@ local GroupBalanceByLineChart = react.RegisterRecipe(
             {
               orientation = builtin.type.Orientation.Vertical,
               children = {
-                builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                builtin.BoxLayout(
+                  {
+                    orientation = builtin.type.Orientation.Horizontal,
+                    children = {
+                      builtin.Component(
+                        {
+                          meta = {
+                            class = "color-dot-view, line-balance-color",
+                            styleSheet = styleutil.makeStyle({backgroundColor1 = details.color}),
+                          },
+                        }
+                      ),
+                      builtin.TextView({text = details.name, meta = {class = "font-scale-body"}}),
+                    },
+                  }
+                ),
                 balanceBarRow("Income", details.income, maxAmount, incomeColor, "balance-positive"),
                 balanceBarRow("Running Costs", details.runningCosts, maxAmount, costsColor, "balance-negative"),
               },
