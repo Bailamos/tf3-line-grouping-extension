@@ -122,7 +122,7 @@ function data()
         backgroundColor1 = colors.BaseMedium,
         padding = { 0, 0, 0, 27 },
         size = { 400, -1 },
-        maxSize = { 400, 100 },
+        maxSize = { 400, -1 },
         margin = { 0, 0, 0, 0 },
     })
 
