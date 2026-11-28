@@ -355,7 +355,7 @@ local LineGroupStatChart = react.RegisterRecipe(
       ),
     }
 
-    if chartType == "BALANCE_CHART_PER_LINE" then
+    if chartType == "BALANCE_CHART_PER_LINE" and isAnyGroupSelected then
       table.insert(chartActions, 1, yearSelectButton(selectedYearState, currentYear - 5, currentYear))
     end
 
