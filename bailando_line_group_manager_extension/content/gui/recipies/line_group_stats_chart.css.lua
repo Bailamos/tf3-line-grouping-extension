@@ -29,19 +29,6 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
-    a("R::LineGroupStatChart R::Component!actions-top", {
-        margin = { 1, 0, 1, 0 },
-        size = { -1, 32 },
-        gravity = { -1, 0 },
-    })
-
-    a("R::LineGroupStatChart R::Component!actions-splitter", {
-        backgroundColor = colors.BaseLight,
-        margin = { 0, 2, 0, 2 },
-        size = { -1, 1 },
-        gravity = { -1, 0 },
-    })
-
     a("R::LineGroupStatChart R::Component!line-balance-row", {
         backgroundImage1 = {
             fileName = "::/gui/builtin/button/compact_surface.tga",

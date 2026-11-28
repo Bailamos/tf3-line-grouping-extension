@@ -4,6 +4,8 @@ local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as Engi
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
+local statistics_react_util = ug_require("::/gui/statistics/statistics_react_util.tl") as StatisticsReactUtil
+local lang_util = ug_require("::/scripts/lang_util.tl") as LangUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
@@ -393,6 +395,7 @@ local LineGroupsTable = react.RegisterRecipe(
     lineManagerStateRef: ReactRefT<LineManagerState>,
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   ): TreeNodeId
+    local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
         local allPlayerGroups = lineGroupsUtil.getAllLineGroupsIds()
@@ -402,31 +405,66 @@ local LineGroupsTable = react.RegisterRecipe(
     )
 
     local feedbackViewerRef = react.useNodeRef(feedback_list_util.FeedbackList)
+    local searchText = searchState:old()
+    local function filterGroups(groupId: integer): boolean
+      if searchText == "" then
+        return true
+      end
+
+      local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
+      return groupName ~= nil and lang_util.stringContains(groupName, searchText)
+    end
+
+    local dataTable = builtin.DataTable(
+      {
+        disableSortKey = true,
+        columns = {
+          builtin.ColumnDesc(
+            {
+              name = "Group",
+              recipe = LineGroupCell,
+              weight = 1.0,
+            }
+          ),
+        },
+        rowKeys = lineGroupTableState:old(),
+        scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeeded,
+        scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
+        keyboardNavigation = false,
+        fnUserFilter = filterGroups,
+        userParam = {
+          feedbackViewerRef = feedbackViewerRef,
+          selectedGroupIdState = selectedGroupIdState,
+          lineManagerStateRef = lineManagerStateRef,
+          vehicleManagerStateRef = vehicleManagerStateRef,
+        },
+      }
+    )
 
     return builtin.FloatingLayout(
       {
         children = {
-          builtin.DataTable(
+          builtin.BoxLayout(
             {
-              disableSortKey = true,
-              columns = {
-                builtin.ColumnDesc(
+              orientation = builtin.type.Orientation.Vertical,
+              children = {
+                builtin.Component(
                   {
-                    name = "Group",
-                    recipe = LineGroupCell,
-                    weight = 1.0,
+                    meta = {class = "actions-top"},
+                    layout = builtin.BoxLayout(
+                      {
+                        orientation = builtin.type.Orientation.Horizontal,
+                        children = {
+                          statistics_react_util.createSearchField(
+                            searchText, function(text: string) searchState:set(text) end, nil
+                          ),
+                        },
+                      }
+                    ),
                   }
                 ),
-              },
-              rowKeys = lineGroupTableState:old(),
-              scrollPolicyVertical = builtin.type.ScrollBarPolicy.AsNeeded,
-              scrollPolicyHorizontal = builtin.type.ScrollBarPolicy.AlwaysOff,
-              keyboardNavigation = false,
-              userParam = {
-                feedbackViewerRef = feedbackViewerRef,
-                selectedGroupIdState = selectedGroupIdState,
-                lineManagerStateRef = lineManagerStateRef,
-                vehicleManagerStateRef = vehicleManagerStateRef,
+                builtin.Component({meta = {class = "actions-splitter"}}),
+                dataTable,
               },
             }
           ),

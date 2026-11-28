@@ -46,6 +46,10 @@ local function getLineGroupDisplayName(searchedId: integer): string
   local lineGroups = getAllLineGroups()
   local searchedGroups = lineGroups[searchedId]
 
+  if not searchedGroups then
+    return nil
+  end
+
   if searchedGroups.name then
     return searchedGroups.name
   end

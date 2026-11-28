@@ -29,5 +29,24 @@ function data()
         margin = { 0, 6, 0, 0 },
     })
 
+    local colors = api.gui.genericRep.get(
+        api.gui.genericRep.find("::/gui/main/default_colors.gres")
+    ).data
+
+    a([[R::LineGroupStatChart R::Component!actions-top,
+        R::LineGroupsTable R::Component!actions-top]], {
+        margin = { 1, 0, 1, 0 },
+        size = { -1, 32 },
+        gravity = { -1, 0 },
+    })
+
+    a([[R::LineGroupStatChart R::Component!actions-splitter,
+        R::LineGroupsTable R::Component!actions-splitter]], {
+        backgroundColor = colors.BaseLight,
+        margin = { 0, 2, 0, 2 },
+        size = { -1, 1 },
+        gravity = { -1, 0 },
+    })
+
     return result
 end

@@ -162,6 +162,11 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
+    a("R::LineGroupsTable R::Component!actions-top TextInputField!search", {
+        size = { 300, 22 },
+        gravity = { -1, 0.5 },
+    })
+
     a([[R::LineGroupsTable R::LineGroupCell,
         R::LineGroupsTable R::LineGroupCell!highlight,
         R::LineGroupsTable R::LineGroupCell R::Component!line-group-header]], {
