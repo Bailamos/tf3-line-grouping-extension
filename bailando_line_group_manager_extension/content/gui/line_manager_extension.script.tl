@@ -10,9 +10,6 @@ local LineGroupStatChart = ug_require(
 local CreateLineGroupButton = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/create_line_group_button.recipe.tl"
 ) as Recipe<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>>
--- local ClearLineGroupsButton = ug_require(
---   "bailando_line_group_manager_extension::/gui/recipies/clear_line_groups_button.recipe.tl"
--- ) as Recipe<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>>
 local AssignLineToGroupButton = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/assign_line_to_group_button.recipe.tl"
 ) as Recipe2<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>, ReactStateT<integer>>

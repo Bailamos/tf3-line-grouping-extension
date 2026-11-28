@@ -62,7 +62,6 @@ end
 
 local record CreateNewLineGroupPayload
   lines: {integer}
-  groupName: string
 end
 
 local record RenameLineGroupPayload
@@ -126,7 +125,6 @@ local script: GameScript<LineGroupRepository> = {
     syncDeletedLines(state)
     if not state:hasEventSubscriptions() then
       state:subscribeToEvent("bailando.createNewLineGroup")
-      state:subscribeToEvent("bailando.clearAllGroups")
       state:subscribeToEvent("bailando.renameGroup")
       state:subscribeToEvent("bailando.deleteGroup")
       state:subscribeToEvent("bailando.removeLineFromGroup")
@@ -153,16 +151,6 @@ local script: GameScript<LineGroupRepository> = {
       else
         lineGroupRepository:addLineToGroup(payload.lines)
       end
-
-      state:set(lineGroupRepository)
-
-      return
-    end
-
-    if eventName == "bailando.clearAllGroups" then
-      local lineGroupRepository = getRepository(state)
-
-      lineGroupRepository.lineGroups = {}
 
       state:set(lineGroupRepository)
 

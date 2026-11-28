@@ -162,22 +162,6 @@ function data()
         margin = { 0, 0, 0, 0 },
     })
 
-    a("R::LineGroupsTable R::Component!line-group-feedback", {
-        backgroundImage1 = {
-            fileName = "::/gui/entity_window/design/card_surface.tga",
-            horizontal = { 0, 6, 26, 32 },
-            vertical = { 0, 6, 26, 32 },
-        },
-        borderImage = {
-            fileName = "::/gui/entity_window/design/card_contour.tga",
-            horizontal = { 0, 6, 26, 32 },
-            vertical = { 0, 6, 26, 32 },
-        },
-        backgroundColor1 = colors.BaseLight,
-        borderColor = colors.AccentLight,
-        padding = { 8, 8, 8, 8 },
-    })
-
     a([[R::LineGroupsTable R::LineGroupCell,
         R::LineGroupsTable R::LineGroupCell!highlight,
         R::LineGroupsTable R::LineGroupCell R::Component!line-group-header]], {
@@ -186,11 +170,6 @@ function data()
 
     a("R::LineGroupsTable R::LineGroupCell R::Component!line-group-header:hover", {
         backgroundColor = { 53 / 255, 65 / 255, 75 / 255, 1 }, -- #35414B
-    })
-
-    a([[R::LineGroupCell R::Component!line-group-header:hover R::LineCountField,
-        R::LineGroupCell R::Component!line-group-header:hover R::LineGroupBalanceField]], {
-        visibility = "none",
     })
 
     -- Keep the header's available width stable throughout renaming.
