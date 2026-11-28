@@ -104,25 +104,28 @@ local function combineBalanceChartResultsForLines(charts: {ChartResult}): Balanc
   return result
 end
 
-local function getIncomeFromChart(chart: ChartResult): number
-  local income = chart.series[1]
-  return income and income[2] and income[2][#income[2]]
+local function getAmountForYear(series: {{number}}, year: integer, config: ChartConfig): number
+  if series and series[1] and series[2] then
+    for index, bucket in ipairs(series[1]) do
+      local yearLabel = api.engine.util.chart.getChartLabel(config, math.floor(bucket), false)
+      if tonumber(yearLabel) == year then
+        return series[2][index]
+      end
+    end
+  end
+  return nil
 end
 
-local function getRunningCostsFromChart(chart: ChartResult): number
-  local runningCosts = chart.series[2]
-  return runningCosts and runningCosts[2] and runningCosts[2][#runningCosts[2]]
+local function getIncomeForYearFromChart(chart: ChartResult, year: integer, config: ChartConfig): number
+  return getAmountForYear(chart.series[1], year, config)
 end
 
-local function getYearFromChart(chart: ChartResult): integer
-  local income = chart.series[1]
-  local x = income and income[1] and income[1][#income[1]]
-  return x and math.floor(x)
+local function getRunningCostsForYearFromChart(chart: ChartResult, year: integer, config: ChartConfig): number
+  return getAmountForYear(chart.series[2], year, config)
 end
 
 return {
   combineBalanceChartResultsForLines = combineBalanceChartResultsForLines,
-  getIncomeFromChart = getIncomeFromChart,
-  getRunningCostsFromChart = getRunningCostsFromChart,
-  getYearFromChart = getYearFromChart,
+  getIncomeForYearFromChart = getIncomeForYearFromChart,
+  getRunningCostsForYearFromChart = getRunningCostsForYearFromChart,
 }

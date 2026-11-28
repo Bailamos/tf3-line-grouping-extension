@@ -9,9 +9,7 @@ end
 
 global record BalanceChartUtil
   combineBalanceChartResultsForLines: function(charts: {ChartResult}): BalanceChartData
-  -- Return the first amount in the corresponding series, or nil when it has no data.
-  getIncomeFromChart: function(chart: ChartResult): number
-  getRunningCostsFromChart: function(chart: ChartResult): number
-  -- Return the first income period index, or nil when the chart has no income points.
-  getYearFromChart: function(chart: ChartResult): integer
+  -- Return the amount for the requested year, or nil if it is missing.
+  getIncomeForYearFromChart: function(chart: ChartResult, year: integer, config: ChartConfig): number
+  getRunningCostsForYearFromChart: function(chart: ChartResult, year: integer, config: ChartConfig): number
 end
