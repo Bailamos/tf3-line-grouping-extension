@@ -7,6 +7,7 @@ function data()
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+    local transparency = api.gui.genericRep.get(api.gui.genericRep.find("::/gui/main/transparency.gres")).data
 
     a([[R::AddLineToGroupTableRecipe!add-line-to-group-table,
         R::AddLineToGroupTableRecipe DataTable]], {
@@ -28,9 +29,8 @@ function data()
 
     a("R::AddLineToGroupTableRecipe R::AddLineToGroupTableCell Button", {
         gravity = { -1, -1 },
-        size = { -1, 24 },
         margin = { 0, 0, 0, 0 },
-        padding = { 0, 4, 0, 4 }
+        padding = { 2, 6, 2, 2 },
     })
 
     a("R::AddLineToGroupTableCell Button::Layout > BoxLayout", {
@@ -39,6 +39,10 @@ function data()
 
     a("R::AddLineToGroupTableCell Button::Layout TextView", {
         textAlignment = { 0, 0.5 },
+    })
+
+    a("R::AddLineToGroupTableCell !color-dot-view", {
+        margin = { 0, 0, 0, 2 },
     })
 
     a([[R::AddLineToGroupTableRecipe R::AddLineToGroupTableCell Button,
@@ -54,11 +58,11 @@ function data()
     })
 
     a("R::AddLineToGroupTableRecipe R::AddLineToGroupTableCell Button:hover", {
-        backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
+        backgroundColor = color_util.withTransparencyRaw(colors.NeutralLight, transparency.VeryHigh),
     })
 
     a("R::AddLineToGroupTableRecipe R::AddLineToGroupTableCell Button:active", {
-        backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
+        backgroundColor = color_util.withTransparencyRaw(colors.NeutralLight, transparency.High),
     })
 
     return result

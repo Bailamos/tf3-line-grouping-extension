@@ -334,6 +334,7 @@ local AddLineToGroupButton = react.RegisterRecipe(
           x = pos.x,
           y = pos.y,
           windowTitle = "Add line to " .. groupName .. " group",
+          windowClass = "select-line",
           recipe = AddLineToGroupTableRecipe,
           params = {
             groupId = groupId,

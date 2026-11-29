@@ -24,7 +24,7 @@ local AddLineToGroupLineName = react.RegisterRecipe(
                 orientation = builtin.type.Orientation.Horizontal,
                 children = {
                   line_react_util.ColorWidget({entity = lineId}),
-                  builtin.TextView({text = lineName}),
+                  builtin.TextView({meta = {class = "font-scale-body"}, text = lineName}),
                 },
               }
             ),
