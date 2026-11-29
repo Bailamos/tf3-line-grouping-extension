@@ -1,7 +1,6 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
-local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
@@ -198,7 +197,7 @@ local DeleteLineGroupButton = react.RegisterRecipe(
       end
 
       viewer:getApi().addFeedback(
-        "Delete" .. lineGroupsUtil.getLineGroupDisplayName(groupId) .. " group? This won't delete assosciated lines.",
+        "Delete " .. lineGroupsUtil.getLineGroupDisplayName(groupId) .. " group? This won't delete associated lines.",
         "Question",
         {
           acceptText = "Delete",
@@ -417,7 +416,6 @@ local LineGroupsTable = react.RegisterRecipe(
     end
 
     local lineGroups = lineGroupTableState:old()
-    local hasAnyLineGroups = #lineGroups > 0
     local dataTable = builtin.DataTable(
       {
         disableSortKey = true,
@@ -467,16 +465,7 @@ local LineGroupsTable = react.RegisterRecipe(
                   }
                 ),
                 builtin.Component({meta = {class = "actions-splitter"}}),
-                hasAnyLineGroups and dataTable
-                  or builtin.TextView(
-                    {
-                      text = "No line group exists.",
-                      meta = {
-                        class = "font-scale-body, line-group-empty-message",
-                        styleSheet = styleutil.makeStyle({size = {400, 441}}),
-                      },
-                    }
-                  ),
+                dataTable,
               },
             }
           ),
@@ -488,6 +477,21 @@ local LineGroupsTable = react.RegisterRecipe(
               item = feedback_list_util.FeedbackList(react.ref(feedbackViewerRef), {}),
             }
           ),
+          #lineGroups == 0 and builtin.FloatingLayoutChild(
+            {
+              h = 0.5,
+              v = 0.5,
+              item = builtin.TextView(
+                {
+                  text = "No line group exists.",
+                  meta = {
+                    class = "font-scale-body, line-group-empty-message",
+                    mouseTransparent = true,
+                  },
+                }
+              ),
+            }
+          ) or nil,
         },
       }
     )
