@@ -313,12 +313,12 @@ local AddLineToGroupButton = react.RegisterRecipe(
   "AddLineToGroupButton",
   function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
     local windowApi = userParams.gameCtx.windowContainer:get():getApi()
-    local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
 
     react.onUnmount(function() windowApi.removeAllWindows(popover_react_util.PopoverWindow) end)
 
     local buttonRef = react.useSelfRef()
     local function openAddLineToGroupPopup()
+      local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
       local ref = buttonRef:get()
       local pos = ref:getPosition(1.0, 1.0)
       local windowKey = "add-line-to-group"

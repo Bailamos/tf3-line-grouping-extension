@@ -1,6 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
+local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 
@@ -21,7 +22,15 @@ local AddLineToGroupLineName = react.RegisterRecipe(
         orientation = builtin.type.Orientation.Vertical,
         child = builtin.Button(
           {
-            content = builtin.TextView({text = lineName}),
+            content = builtin.BoxLayout(
+              {
+                orientation = builtin.type.Orientation.Horizontal,
+                children = {
+                  line_react_util.ColorWidget({entity = lineId}),
+                  builtin.TextView({text = lineName}),
+                },
+              }
+            ),
             onClick = function()
               api.cmd.sendCommand(
                 api.cmd.makeScriptingSendEventCmd(
@@ -45,18 +54,8 @@ local AddLineToGroupTableCell = react.RegisterRecipe(
   function(params: Builtin.TableCellParamT<AddLineToGroupTableParams>): TreeNodeId
     return builtin.BoxLayout(
       {
-        orientation = builtin.type.Orientation.Horizontal,
-        children = {
-          line_react_util.ColorWidget(
-            {
-              entity = params.rowKey,
-              color = nil,
-              tooltip = nil,
-              onClick = nil,
-            }
-          ),
-          AddLineToGroupLineName(params.rowKey, params.userParam),
-        },
+        orientation = builtin.type.Orientation.Vertical,
+        child = AddLineToGroupLineName(params.rowKey, params.userParam),
       }
     )
   end

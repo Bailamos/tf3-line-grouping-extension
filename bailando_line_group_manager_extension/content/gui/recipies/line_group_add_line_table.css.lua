@@ -30,6 +30,15 @@ function data()
         gravity = { -1, -1 },
         size = { -1, 24 },
         margin = { 0, 0, 0, 0 },
+        padding = { 0, 4, 0, 4 }
+    })
+
+    a("R::AddLineToGroupTableCell Button::Layout > BoxLayout", {
+        gravity = { 0, 0.5 },
+    })
+
+    a("R::AddLineToGroupTableCell Button::Layout TextView", {
+        textAlignment = { 0, 0.5 },
     })
 
     a([[R::AddLineToGroupTableRecipe R::AddLineToGroupTableCell Button,
