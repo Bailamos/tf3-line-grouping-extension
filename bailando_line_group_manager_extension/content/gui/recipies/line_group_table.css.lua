@@ -193,6 +193,9 @@ function data()
 
     a("R::LineGroupsTable TextView!line-group-empty-message", {
         textAlignment = { 0.5, 0.5 },
+        textAutoWrap = true,
+        maxSize = { 398, -1 },
+        padding = { 32, 32, 32, 32 },
     })
 
     a([[R::LineGroupsTable R::LineGroupCell,

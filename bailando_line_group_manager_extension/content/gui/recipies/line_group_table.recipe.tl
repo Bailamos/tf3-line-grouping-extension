@@ -555,7 +555,7 @@ local LineGroupsTable = react.RegisterRecipe(
                 v = 0.5,
                 item = builtin.TextView(
                   {
-                    text = "No line group exists.",
+                    text = "No line group exists. In the line manager, select the lines you want to group, then click the group icon with a plus (+) at the top of the Line Manager.",
                     meta = {
                       class = "font-scale-body, line-group-empty-message",
                       mouseTransparent = true,
