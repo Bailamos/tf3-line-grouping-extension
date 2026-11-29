@@ -1,12 +1,16 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local popover_react_util = ug_require("::/gui/main/popover_react_util.tl") as PopoverReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local statistics_react_util = ug_require("::/gui/statistics/statistics_react_util.tl") as StatisticsReactUtil
 local lang_util = ug_require("::/scripts/lang_util.tl") as LangUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
+local AddLineToGroupTableRecipe = ug_require(
+  "bailando_line_group_manager_extension::/gui/recipies/line_group_add_line_table.recipe.tl"
+) as IRecipe
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
 ) as Recipe3<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
@@ -168,6 +172,7 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
 )
 
 local record LineGroupCellParams
+  gameCtx: GameContext
   feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
@@ -304,6 +309,68 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
+local AddLineToGroupButton = react.RegisterRecipe(
+  "AddLineToGroupButton",
+  function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
+    local windowApi = userParams.gameCtx.windowContainer:get():getApi()
+
+    react.onUnmount(function() windowApi.removeAllWindows(popover_react_util.PopoverWindow) end)
+
+    local buttonRef = react.useSelfRef()
+    local function openAddLineToGroupPopup()
+      local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
+      local ref = buttonRef:get()
+      local pos = ref:getPosition(1.0, 1.0)
+      local windowKey = "add-line-to-group"
+      local function closePopup()
+        windowApi.removeWindow(popover_react_util.PopoverWindow, windowKey)
+      end
+
+      windowApi.addWindow(
+        popover_react_util.PopoverWindow,
+        windowKey,
+        {
+          onClose = closePopup,
+          x = pos.x,
+          y = pos.y,
+          windowTitle = "Add line to " .. groupName .. " group",
+          windowClass = "select-line",
+          recipe = AddLineToGroupTableRecipe,
+          params = {
+            groupId = groupId,
+            onClose = closePopup,
+          },
+        }
+      )
+    end
+
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.FloatingLayoutChild(
+            {
+              h = -1,
+              v = -1,
+              item = builtin.Button(
+                {
+                  meta = {tooltip = "Add line to group"},
+                  content = builtin.ImageView(
+                    {
+                      path = "bailando_line_group_manager_extension::/gui/icons/line_group_assign@2x.tga",
+                      scaling = builtin.type.ImageViewScaling.AutoFit,
+                    }
+                  ),
+                  onClick = function() openAddLineToGroupPopup() end,
+                }
+              ),
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local LineGroupCell = react.RegisterRecipe(
   "LineGroupCell",
   function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
@@ -368,6 +435,7 @@ local LineGroupCell = react.RegisterRecipe(
                       ),
                       LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
                       builtin.Component({meta = {class = "horizontal-spacer"}}),
+                      AddLineToGroupButton(groupId, userParams),
                       ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
                       DeleteLineGroupButton(groupId, userParams),
                       LineGroupBalanceField(groupId),
@@ -393,7 +461,8 @@ local LineGroupsTable = react.RegisterRecipe(
   function(
     selectedGroupIdState: ReactStateT<integer>,
     lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
+    gameCtx: GameContext
   ): TreeNodeId
     local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
@@ -434,6 +503,7 @@ local LineGroupsTable = react.RegisterRecipe(
         keyboardNavigation = false,
         fnUserFilter = filterGroups,
         userParam = {
+          gameCtx = gameCtx,
           feedbackViewerRef = feedbackViewerRef,
           selectedGroupIdState = selectedGroupIdState,
           lineManagerStateRef = lineManagerStateRef,
@@ -477,21 +547,22 @@ local LineGroupsTable = react.RegisterRecipe(
               item = feedback_list_util.FeedbackList(react.ref(feedbackViewerRef), {}),
             }
           ),
-          #lineGroups == 0 and builtin.FloatingLayoutChild(
-            {
-              h = 0.5,
-              v = 0.5,
-              item = builtin.TextView(
-                {
-                  text = "No line group exists.",
-                  meta = {
-                    class = "font-scale-body, line-group-empty-message",
-                    mouseTransparent = true,
-                  },
-                }
-              ),
-            }
-          ) or nil,
+          #lineGroups == 0
+            and builtin.FloatingLayoutChild(
+              {
+                h = 0.5,
+                v = 0.5,
+                item = builtin.TextView(
+                  {
+                    text = "No line group exists.",
+                    meta = {
+                      class = "font-scale-body, line-group-empty-message",
+                      mouseTransparent = true,
+                    },
+                  }
+                ),
+              }
+            ) or nil,
         },
       }
     )

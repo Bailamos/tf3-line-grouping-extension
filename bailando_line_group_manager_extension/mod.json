@@ -1,6 +1,6 @@
 {
     "modId": "bailando_line_group_manager_extension",
-    "revision": 1,
+    "revision": 2,
     "severityAdd" : "None",
     "severityRemove" : "None",
     "visible" : true,
