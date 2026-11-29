@@ -182,6 +182,7 @@ end
 local DeleteLineGroupButton = react.RegisterRecipe(
   "DeleteLineGroupButton",
   function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
+    local DELETE_GROUP_POPOVER_ID = 1
     local deleteGroup = function()
       if userParams.selectedGroupIdState:old() == groupId then
         userParams.selectedGroupIdState:set(-1)
@@ -209,7 +210,7 @@ local DeleteLineGroupButton = react.RegisterRecipe(
           onAccept = deleteGroup,
         },
         nil,
-        groupId,
+        DELETE_GROUP_POPOVER_ID,
         true
       )
     end
