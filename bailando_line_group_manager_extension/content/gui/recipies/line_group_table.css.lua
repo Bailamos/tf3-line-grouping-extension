@@ -50,17 +50,20 @@ function data()
     })
 
     a([[R::LineGroupCell R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::AddLineToGroupButton,
         R::LineGroupCell R::DeleteLineGroupButton]], {
         visibility = "none",
     })
 
     a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::Component!line-group-header:hover R::AddLineToGroupButton,
         R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton]], {
         visibility = "visible",
     })
 
-    -- Reserve equal space for edit and delete buttons, regardless of name length.
+    -- Reserve equal space for the group action buttons, regardless of name length.
     a([[R::ToggleEditGroupNameButton,
+        R::AddLineToGroupButton,
         R::DeleteLineGroupButton]], {
         size = { 24, 24 },
         minSize = { 24, 24 },
@@ -68,6 +71,7 @@ function data()
     })
 
     a([[R::ToggleEditGroupNameButton Button,
+        R::AddLineToGroupButton Button,
         R::DeleteLineGroupButton Button]], {
         visibility = "hidden",
         size = { 24, 24 },
@@ -78,6 +82,7 @@ function data()
     })
 
     a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button,
+        R::LineGroupCell R::Component!line-group-header:hover R::AddLineToGroupButton Button,
         R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button]], {
         visibility = "visible",
     })
@@ -87,6 +92,12 @@ function data()
         size = { 16, 16 },
         minSize = { 16, 16 },
         maxSize = { 16, 16 },
+    })
+
+       a([[R::AddLineToGroupButton ImageView]], {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
     })
 
     local colors = api.gui.genericRep.get(
@@ -121,8 +132,11 @@ function data()
         R::ToggleEditGroupNameButton Button,
         R::ToggleEditGroupNameButton Button:hover,
         R::ToggleEditGroupNameButton Button:active,
+        R::AddLineToGroupButton Button,
         R::DeleteLineGroupButton Button,
+        R::AddLineToGroupButton Button:hover,
         R::DeleteLineGroupButton Button:hover,
+        R::AddLineToGroupButton Button:active,
         R::DeleteLineGroupButton Button:active]], {
         backgroundImage1 = { fileName = "" },
         backgroundImage2 = { fileName = "" },
@@ -135,11 +149,13 @@ function data()
 
     a([[R::LineGroupCell Button!line-group-expand-button:hover,
         R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button:hover,
+        R::LineGroupCell R::Component!line-group-header:hover R::AddLineToGroupButton Button:hover,
         R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button:hover]], {
         backgroundColor = color_util.getHoverFromRaw(colors.BaseVeryDark),
     })
 
     a([[R::LineGroupCell R::Component!line-group-header:hover R::ToggleEditGroupNameButton Button:active,
+        R::LineGroupCell R::Component!line-group-header:hover R::AddLineToGroupButton Button:active,
         R::LineGroupCell R::Component!line-group-header:hover R::DeleteLineGroupButton Button:active]], {
         backgroundColor = color_util.getActiveFromRaw(colors.BaseVeryDark),
     })
@@ -188,8 +204,10 @@ function data()
     })
 
     a([[R::LineGroupCell R::Component!line-group-header!editing R::ToggleEditGroupNameButton,
+        R::LineGroupCell R::Component!line-group-header!editing R::AddLineToGroupButton,
         R::LineGroupCell R::Component!line-group-header!editing R::DeleteLineGroupButton,
         R::LineGroupCell R::Component!line-group-header!editing R::ToggleEditGroupNameButton Button,
+        R::LineGroupCell R::Component!line-group-header!editing R::AddLineToGroupButton Button,
         R::LineGroupCell R::Component!line-group-header!editing R::DeleteLineGroupButton Button]], {
         visibility = "visible",
     })
