@@ -66,8 +66,8 @@ local ManagerContentReplacement = react.RegisterRecipe(
                 ),
                 builtin.FloatingLayoutChild(
                   {
-                    h = 0.68,
-                    v = 0.056,
+                    h = 0.851,
+                    v = 0.015,
                     overflowMode = builtin.type.FloatingLayoutOverflowMode.Overflow,
                     item = builtin.BoxLayout(
                       {
