@@ -1,14 +1,11 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
-local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 
 local record AddLineToGroupTableParams is IRecipeParamWithMeta
   groupId: integer
-  lineManagerStateRef: ReactRefT<LineManagerState>
-  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
   onClose: function()
 end
 

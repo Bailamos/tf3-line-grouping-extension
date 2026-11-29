@@ -337,8 +337,6 @@ local AddLineToGroupButton = react.RegisterRecipe(
           recipe = AddLineToGroupTableRecipe,
           params = {
             groupId = groupId,
-            lineManagerStateRef = userParams.lineManagerStateRef,
-            vehicleManagerStateRef = userParams.vehicleManagerStateRef,
             onClose = closePopup,
           },
         }
