@@ -1,13 +1,16 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
-local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
+local popover_react_util = ug_require("::/gui/main/popover_react_util.tl") as PopoverReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local statistics_react_util = ug_require("::/gui/statistics/statistics_react_util.tl") as StatisticsReactUtil
 local lang_util = ug_require("::/scripts/lang_util.tl") as LangUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
+local LineListRecipe = ug_require(
+  "bailando_line_group_manager_extension::/gui/recipies/line_group_add_line_table.recipe.tl"
+) as IRecipe
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
 ) as Recipe3<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
@@ -306,44 +309,29 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
-local LineListCell = react.RegisterRecipe(
-  "LineListCell",
-  function(params: Builtin.TableCellParamT<IRecipeParamWithMeta>): TreeNodeId
-    return builtin.BoxLayout(
-      {
-        orientation = builtin.type.Orientation.Horizontal,
-        child = builtin.TextView({text = "Line " .. tostring(params.rowKey)}),
-      }
-    )
-  end
-)
-
-local LineListRecipe = react.RegisterRecipe(
-  "LineListRecipe",
-  function(_: IRecipeParamWithMeta): TreeNodeId
-    return builtin.FloatingLayout(
-      {
-        meta = {class = "line-list-popover"},
-        children = {
-          builtin.DataTable(
-            {
-              meta = {styleSheet = styleutil.makeStyle({size = {180, 120}})},
-              columns = {
-                builtin.ColumnDesc({name = "Line", recipe = LineListCell, weight = 1.0}),
-              },
-              rowKeys = {1, 2, 3},
-              disableSortKey = true,
-            }
-          ),
-        },
-      }
-    )
-  end
-)
-
 local AddLineToGroupButton = react.RegisterRecipe(
   "AddLineToGroupButton",
   function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
+    local selfRef = react.useSelfRef()
+    local windowApi = userParams.gameCtx.windowContainer:get():getApi()
+    local pos = selfRef:get():getPosition(1.0, 1.0)
+
+    local function openAddLineToGroupPopup()
+      windowApi.addWindow(
+        popover_react_util.PopoverWindow,
+        "add-line-to-group",
+        {
+          onClose = function() end,
+          x = pos.x,
+          y = pos.y,
+          windowTitle = "Add line to group",
+          -- windowClass = "select-line, management",
+          recipe = LineListRecipe,
+          params = {},
+        }
+      )
+    end
+
     return builtin.FloatingLayout(
       {
         children = {
@@ -356,7 +344,7 @@ local AddLineToGroupButton = react.RegisterRecipe(
                   scaling = builtin.type.ImageViewScaling.AutoFit,
                 }
               ),
-              onClick = function() end,
+              onClick = function() openAddLineToGroupPopup() end,
             }
           ),
         },
