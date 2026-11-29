@@ -1,5 +1,6 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
+local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
@@ -168,6 +169,7 @@ local ToggleEditGroupNameButton = react.RegisterRecipe(
 )
 
 local record LineGroupCellParams
+  gameCtx: GameContext
   feedbackViewerRef: ReactRefWrapApiT<FeedbackListUtil.FeedbackListParams, FeedbackListUtil.FeedBackViewerAPI>
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
@@ -304,6 +306,65 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
   end
 )
 
+local LineListCell = react.RegisterRecipe(
+  "LineListCell",
+  function(params: Builtin.TableCellParamT<IRecipeParamWithMeta>): TreeNodeId
+    return builtin.BoxLayout(
+      {
+        orientation = builtin.type.Orientation.Horizontal,
+        child = builtin.TextView({text = "Line " .. tostring(params.rowKey)}),
+      }
+    )
+  end
+)
+
+local LineListRecipe = react.RegisterRecipe(
+  "LineListRecipe",
+  function(_: IRecipeParamWithMeta): TreeNodeId
+    return builtin.FloatingLayout(
+      {
+        meta = {class = "line-list-popover"},
+        children = {
+          builtin.DataTable(
+            {
+              meta = {styleSheet = styleutil.makeStyle({size = {180, 120}})},
+              columns = {
+                builtin.ColumnDesc({name = "Line", recipe = LineListCell, weight = 1.0}),
+              },
+              rowKeys = {1, 2, 3},
+              disableSortKey = true,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
+local AddLineToGroupButton = react.RegisterRecipe(
+  "AddLineToGroupButton",
+  function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
+    return builtin.FloatingLayout(
+      {
+        children = {
+          builtin.Button(
+            {
+              meta = {tooltip = "Add line to group"},
+              content = builtin.ImageView(
+                {
+                  path = "bailando_line_group_manager_extension::/gui/icons/line_group_assign@2x.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = function() end,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local LineGroupCell = react.RegisterRecipe(
   "LineGroupCell",
   function(params: Builtin.TableCellParamT<LineGroupCellParams>): TreeNodeId
@@ -368,6 +429,7 @@ local LineGroupCell = react.RegisterRecipe(
                       ),
                       LineGroupNameField(groupId, lineGroupNameEditModeEnabled),
                       builtin.Component({meta = {class = "horizontal-spacer"}}),
+                      AddLineToGroupButton(groupId, userParams),
                       ToggleEditGroupNameButton(lineGroupNameEditModeEnabled, lineGroupNameEditLockState),
                       DeleteLineGroupButton(groupId, userParams),
                       LineGroupBalanceField(groupId),
@@ -393,7 +455,8 @@ local LineGroupsTable = react.RegisterRecipe(
   function(
     selectedGroupIdState: ReactStateT<integer>,
     lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
+    gameCtx: GameContext
   ): TreeNodeId
     local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
@@ -434,6 +497,7 @@ local LineGroupsTable = react.RegisterRecipe(
         keyboardNavigation = false,
         fnUserFilter = filterGroups,
         userParam = {
+          gameCtx = gameCtx,
           feedbackViewerRef = feedbackViewerRef,
           selectedGroupIdState = selectedGroupIdState,
           lineManagerStateRef = lineManagerStateRef,
@@ -477,21 +541,22 @@ local LineGroupsTable = react.RegisterRecipe(
               item = feedback_list_util.FeedbackList(react.ref(feedbackViewerRef), {}),
             }
           ),
-          #lineGroups == 0 and builtin.FloatingLayoutChild(
-            {
-              h = 0.5,
-              v = 0.5,
-              item = builtin.TextView(
-                {
-                  text = "No line group exists.",
-                  meta = {
-                    class = "font-scale-body, line-group-empty-message",
-                    mouseTransparent = true,
-                  },
-                }
-              ),
-            }
-          ) or nil,
+          #lineGroups == 0
+            and builtin.FloatingLayoutChild(
+              {
+                h = 0.5,
+                v = 0.5,
+                item = builtin.TextView(
+                  {
+                    text = "No line group exists.",
+                    meta = {
+                      class = "font-scale-body, line-group-empty-message",
+                      mouseTransparent = true,
+                    },
+                  }
+                ),
+              }
+            ) or nil,
         },
       }
     )
