@@ -312,11 +312,16 @@ local ToggleSelectGroupCheckbox = react.RegisterRecipe(
 local AddLineToGroupButton = react.RegisterRecipe(
   "AddLineToGroupButton",
   function(groupId: integer, userParams: LineGroupCellParams): TreeNodeId
-    local selfRef = react.useSelfRef()
     local windowApi = userParams.gameCtx.windowContainer:get():getApi()
-    local pos = selfRef:get():getPosition(1.0, 1.0)
+    local groupName = lineGroupsUtil.getLineGroupDisplayName(groupId)
 
+    react.onUnmount(function() windowApi.removeAllWindows(popover_react_util.PopoverWindow) end)
+
+    local buttonRef = react.useSelfRef()
     local function openAddLineToGroupPopup()
+      local ref = buttonRef:get()
+      local pos = ref:getPosition(1.0, 1.0)
+
       windowApi.addWindow(
         popover_react_util.PopoverWindow,
         "add-line-to-group",
@@ -324,10 +329,14 @@ local AddLineToGroupButton = react.RegisterRecipe(
           onClose = function() end,
           x = pos.x,
           y = pos.y,
-          windowTitle = "Add line to group",
+          windowTitle = "Add line to " .. groupName .. " group",
           -- windowClass = "select-line, management",
           recipe = LineListRecipe,
-          params = {},
+          params = {
+            groupId = groupId,
+            lineManagerStateRef = userParams.lineManagerStateRef,
+            vehicleManagerStateRef = userParams.vehicleManagerStateRef,
+          },
         }
       )
     end
@@ -335,16 +344,22 @@ local AddLineToGroupButton = react.RegisterRecipe(
     return builtin.FloatingLayout(
       {
         children = {
-          builtin.Button(
+          builtin.FloatingLayoutChild(
             {
-              meta = {tooltip = "Add line to group"},
-              content = builtin.ImageView(
+              h = -1,
+              v = -1,
+              item = builtin.Button(
                 {
-                  path = "bailando_line_group_manager_extension::/gui/icons/line_group_assign@2x.tga",
-                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                  meta = {tooltip = "Add line to group"},
+                  content = builtin.ImageView(
+                    {
+                      path = "bailando_line_group_manager_extension::/gui/icons/line_group_assign@2x.tga",
+                      scaling = builtin.type.ImageViewScaling.AutoFit,
+                    }
+                  ),
+                  onClick = function() openAddLineToGroupPopup() end,
                 }
               ),
-              onClick = function() openAddLineToGroupPopup() end,
             }
           ),
         },

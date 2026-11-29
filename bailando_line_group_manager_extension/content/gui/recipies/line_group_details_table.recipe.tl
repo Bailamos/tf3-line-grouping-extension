@@ -208,13 +208,14 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          LineName(
-            lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode
-          ),
+          LineName(lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode),
           EditLineNameButton(editMode),
           LocateLineButton(lineId),
           RemoveLineFromGroupButton(
-            params.userParam.groupId, lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef
+            params.userParam.groupId,
+            lineId,
+            params.userParam.lineManagerStateRef,
+            params.userParam.vehicleManagerStateRef
           ),
           isLineSelected:old() and LineSelectedMark() or nil,
         },
