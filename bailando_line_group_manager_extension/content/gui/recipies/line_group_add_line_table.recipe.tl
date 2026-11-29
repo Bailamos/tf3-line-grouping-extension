@@ -1,19 +1,19 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
-local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
-local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
-  as LineSelectionUtil
 
-local LineName = react.RegisterRecipe(
-  "LineName",
-  function(
-    lineId: integer,
-    lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
-  ): TreeNodeId
+local record AddLineToGroupTableParams is IRecipeParamWithMeta
+  groupId: integer
+  lineManagerStateRef: ReactRefT<LineManagerState>
+  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  onClose: function()
+end
+
+local AddLineToGroupLineName = react.RegisterRecipe(
+  "AddLineToGroupLineName",
+  function(lineId: integer, params: AddLineToGroupTableParams): TreeNodeId
     local lineName = api.engine.util.getEntityName(lineId)
 
     return builtin.BoxLayout(
@@ -23,7 +23,15 @@ local LineName = react.RegisterRecipe(
           {
             content = builtin.TextView({text = lineName}),
             onClick = function()
-              lineSelectionUtil.toggleLineSelection(lineId, lineManagerStateRef, vehicleManagerStateRef)
+              api.cmd.sendCommand(
+                api.cmd.makeScriptingSendEventCmd(
+                  "",
+                  "bailando.lineManagerExtension",
+                  "bailando.addLinesToGroup",
+                  {lineIds = {lineId}, groupId = params.groupId}
+                )
+              )
+              params.onClose()
             end,
           }
         ),
@@ -32,15 +40,9 @@ local LineName = react.RegisterRecipe(
   end
 )
 
-local record LineListParams is IRecipeParamWithMeta
-  groupId: integer
-  lineManagerStateRef: ReactRefT<LineManagerState>
-  vehicleManagerStateRef: ReactRefT<VehicleManagerState>
-end
-
-local LineListCell = react.RegisterRecipe(
-  "LineListCell",
-  function(params: Builtin.TableCellParamT<LineListParams>): TreeNodeId
+local AddLineToGroupTableCell = react.RegisterRecipe(
+  "AddLineToGroupTableCell",
+  function(params: Builtin.TableCellParamT<AddLineToGroupTableParams>): TreeNodeId
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -53,33 +55,31 @@ local LineListCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          LineName(params.rowKey, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef),
+          AddLineToGroupLineName(params.rowKey, params.userParam),
         },
       }
     )
   end
 )
 
-local LineListRecipe = react.RegisterRecipe(
-  "LineListRecipe",
-  function(params: LineListParams): TreeNodeId
+local AddLineToGroupTableRecipe = react.RegisterRecipe(
+  "AddLineToGroupTableRecipe",
+  function(params: AddLineToGroupTableParams): TreeNodeId
     local groupId = params.groupId
-
-    local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
-      function(): {Engine.Entity}
-        local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
-
-        return allPlayerLines
-      end
-    )
+    local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
 
     local filterLinesAvailableForGroup = function(key: integer): boolean
       if groupId == -1 or groupId == nil then
         return false
       end
 
-      local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
-      -- local linesInGroup = lineGroupsUtil.getLineIdsForGroup(groupId)
+      local groupLines = lineGroupsUtil.getLineIdsForGroup(groupId)
+      for _, lineId in ipairs(groupLines) do
+        if lineId == key then
+          return false
+        end
+      end
+
       for _, lineId in ipairs(allPlayerLines) do
         if lineId == key then
           return true
@@ -91,15 +91,15 @@ local LineListRecipe = react.RegisterRecipe(
 
     return builtin.BoxLayout(
       {
-        meta = {class = "line-list-popover"},
+        meta = {class = "add-line-to-group-table"},
         orientation = builtin.type.Orientation.Vertical,
         children = {
           builtin.DataTable(
             {
               columns = {
-                builtin.ColumnDesc({name = "Line", recipe = LineListCell, weight = 1.0}),
+                builtin.ColumnDesc({name = "Line", recipe = AddLineToGroupTableCell, weight = 1.0}),
               },
-              rowKeys = lineGroupDetailsState:old(),
+              rowKeys = allPlayerLines,
               userParam = params,
               fnUserFilter = filterLinesAvailableForGroup,
               disableSortKey = true,
@@ -113,4 +113,4 @@ local LineListRecipe = react.RegisterRecipe(
   end
 )
 
-return LineListRecipe
+return AddLineToGroupTableRecipe

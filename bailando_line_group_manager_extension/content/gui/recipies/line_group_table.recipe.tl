@@ -8,7 +8,7 @@ local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUt
 local statistics_react_util = ug_require("::/gui/statistics/statistics_react_util.tl") as StatisticsReactUtil
 local lang_util = ug_require("::/scripts/lang_util.tl") as LangUtil
 local feedback_list_util = ug_require("::/gui/line_vehicle_mgmt/feedback_list_util.tl") as FeedbackListUtil
-local LineListRecipe = ug_require(
+local AddLineToGroupTableRecipe = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_add_line_table.recipe.tl"
 ) as IRecipe
 local LineGroupDetailsTable = ug_require(
@@ -321,21 +321,26 @@ local AddLineToGroupButton = react.RegisterRecipe(
     local function openAddLineToGroupPopup()
       local ref = buttonRef:get()
       local pos = ref:getPosition(1.0, 1.0)
+      local windowKey = "add-line-to-group"
+      local function closePopup()
+        windowApi.removeWindow(popover_react_util.PopoverWindow, windowKey)
+      end
 
       windowApi.addWindow(
         popover_react_util.PopoverWindow,
-        "add-line-to-group",
+        windowKey,
         {
-          onClose = function() end,
+          onClose = closePopup,
           x = pos.x,
           y = pos.y,
           windowTitle = "Add line to " .. groupName .. " group",
           -- windowClass = "select-line, management",
-          recipe = LineListRecipe,
+          recipe = AddLineToGroupTableRecipe,
           params = {
             groupId = groupId,
             lineManagerStateRef = userParams.lineManagerStateRef,
             vehicleManagerStateRef = userParams.vehicleManagerStateRef,
+            onClose = closePopup,
           },
         }
       )
