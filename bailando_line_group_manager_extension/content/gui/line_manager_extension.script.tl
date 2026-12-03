@@ -18,44 +18,61 @@ local ManagerContentReplacement = react.RegisterRecipe(
   "LineGroupManagerContentReplacement",
   function(params: ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>): TreeNodeId
     local selectedGroupId = react.useState(-1) as ReactStateT<integer>
+    local showLineGroupPanel = react.useState(true)
 
+    local shouldShowPanel = showLineGroupPanel:old()
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
         children = {
-          builtin.Component(
+          builtin.Button(
             {
-              meta = {class = "line-group-sidebar"},
-              layout = builtin.BoxLayout(
-                {
-                  id = "line-group-tables-container",
-                  orientation = builtin.type.Orientation.Vertical,
-                  children = {
-                    builtin.Component(
-                      {
-                        meta = {
-                          styleSheet = styleutil.makeStyle(
-                            {
-                              size = {0, 42},
-                              minSize = {0, 42},
-                              maxSize = {-1, 42},
-                            }
-                          ),
-                        },
-                      }
-                    ),
-                    LineGroupTable(
-                      selectedGroupId,
-                      params.toolParam.lineManagerStateRef,
-                      params.toolParam.vehicleManagerStateRef,
-                      params.toolParam.gameCtx
-                    ),
-                    LineGroupStatChart(selectedGroupId),
-                  },
-                }
-              ),
+              meta = {
+                class = "primary, fixed-size-button, btn-new-line",
+                tooltip = "Hide line group panel",
+              },
+              content = shouldShowPanel and builtin.TextView({text = ">", meta = {class = "font-scale-body"}})
+                or builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+              onClick = function()
+                local isPanelHidden = showLineGroupPanel:old()
+                showLineGroupPanel:set(not isPanelHidden)
+              end,
             }
           ),
+          shouldShowPanel
+            and builtin.Component(
+              {
+                meta = {class = "line-group-sidebar"},
+                layout = builtin.BoxLayout(
+                  {
+                    id = "line-group-tables-container",
+                    orientation = builtin.type.Orientation.Vertical,
+                    children = {
+                      builtin.Component(
+                        {
+                          meta = {
+                            styleSheet = styleutil.makeStyle(
+                              {
+                                size = {0, 42},
+                                minSize = {0, 42},
+                                maxSize = {-1, 42},
+                              }
+                            ),
+                          },
+                        }
+                      ),
+                      LineGroupTable(
+                        selectedGroupId,
+                        params.toolParam.lineManagerStateRef,
+                        params.toolParam.vehicleManagerStateRef,
+                        params.toolParam.gameCtx
+                      ),
+                      LineGroupStatChart(selectedGroupId),
+                    },
+                  }
+                ),
+              }
+            ) or nil,
           builtin.FloatingLayout(
             {
               children = {
