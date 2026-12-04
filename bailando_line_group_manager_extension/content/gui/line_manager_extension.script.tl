@@ -25,54 +25,64 @@ local ManagerContentReplacement = react.RegisterRecipe(
       {
         orientation = builtin.type.Orientation.Horizontal,
         children = {
-          builtin.Button(
+          builtin.Component(
             {
-              meta = {
-                class = "primary, fixed-size-button, btn-new-line",
-                tooltip = "Hide line group panel",
-              },
-              content = shouldShowPanel and builtin.TextView({text = ">", meta = {class = "font-scale-body"}})
-                or builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
-              onClick = function()
-                local isPanelHidden = showLineGroupPanel:old()
-                showLineGroupPanel:set(not isPanelHidden)
-              end,
-            }
-          ),
-          shouldShowPanel
-            and builtin.Component(
-              {
-                meta = {class = "line-group-sidebar"},
-                layout = builtin.BoxLayout(
-                  {
-                    id = "line-group-tables-container",
-                    orientation = builtin.type.Orientation.Vertical,
-                    children = {
-                      builtin.Component(
-                        {
-                          meta = {
-                            styleSheet = styleutil.makeStyle(
-                              {
-                                size = {0, 42},
-                                minSize = {0, 42},
-                                maxSize = {-1, 42},
-                              }
-                            ),
-                          },
-                        }
-                      ),
-                      LineGroupTable(
+              meta = {class = "line-group-sidebar"},
+              layout = builtin.BoxLayout(
+                {
+                  id = "line-group-tables-container",
+                  orientation = builtin.type.Orientation.Vertical,
+                  children = {
+                    builtin.Component(
+                      {
+                        -- meta = {
+                        --   styleSheet = styleutil.makeStyle(
+                        --     {
+                        --       size = {0, 42},
+                        --       minSize = {0, 42},
+                        --       maxSize = {-1, 42},
+                        --     }
+                        --   ),
+                        -- },
+                        layout = builtin.BoxLayout(
+                          {
+                            orientation = builtin.type.Orientation.Horizontal,
+                            children = {
+                              builtin.Button(
+                                {
+                                  meta = {
+                                    class = "primary, fixed-size-button, btn-new-line",
+                                    tooltip = "Hide line group manager",
+                                  },
+                                  content = shouldShowPanel
+                                    and builtin.TextView(
+                                      {text = ">", meta = {class = "font-scale-body"}}
+                                    ) or builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+                                  onClick = function()
+                                    local isPanelHidden = showLineGroupPanel:old()
+                                    showLineGroupPanel:set(not isPanelHidden)
+                                  end,
+                                }
+                              ),
+                              shouldShowPanel and builtin.TextView({text = "Line Group Manager"}) or nil,
+                            },
+                          }
+                        ),
+                      }
+                    ),
+                    shouldShowPanel
+                      and LineGroupTable(
                         selectedGroupId,
                         params.toolParam.lineManagerStateRef,
                         params.toolParam.vehicleManagerStateRef,
                         params.toolParam.gameCtx
-                      ),
-                      LineGroupStatChart(selectedGroupId),
-                    },
-                  }
-                ),
-              }
-            ) or nil,
+                      ) or nil,
+                    shouldShowPanel and LineGroupStatChart(selectedGroupId) or nil,
+                  },
+                }
+              ),
+            }
+          ) or nil,
           builtin.FloatingLayout(
             {
               children = {
