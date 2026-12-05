@@ -26,7 +26,6 @@ function data()
     a("BoxLayout#line-group-tables-container", {
         gravity = { 0, 0 },
         innerSpacing = { 0, 6 },
-        margin = { 0, 6, 0, 0 },
     })
 
     local colors = api.gui.genericRep.get(
@@ -50,13 +49,12 @@ function data()
 
     
     a("R::Component#line-group-header-layout-wrapper", {
-        padding = { 4, 0, 0, 0 },
-        -- innerSpacing = { 8, 0 },
-        size = { -1, 42 },
-        minSize = { -1, 42 },
-        maxSize = { -1, 42 }
+        padding = { 6, 0, 0, 0 },
+        size = { -1, 36 },
+        minSize = { -1, 36 },
+        maxSize = { -1, 36 },
     })
-    
+
     a("R::Component#line-group-header-layout-wrapper > BoxLayout", {
         innerSpacing = { 8, 0 }
     })
