@@ -20,7 +20,7 @@ local ManagerContentReplacement = react.RegisterRecipe(
     local selectedGroupId = react.useState(-1) as ReactStateT<integer>
     local showLineGroupPanel = react.useState(true)
 
-    local shouldShowPanel = showLineGroupPanel:old()
+    local isPanelVisible = showLineGroupPanel:old()
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -33,58 +33,55 @@ local ManagerContentReplacement = react.RegisterRecipe(
                   id = "line-group-tables-container",
                   orientation = builtin.type.Orientation.Vertical,
                   children = {
-                    builtin.Component(
-                      {
-                        meta = {id = "line-group-header-layout-wrapper"},
-                        layout = builtin.BoxLayout(
-                          {
-                            orientation = builtin.type.Orientation.Horizontal,
-                            children = {
-                              shouldShowPanel
-                                and builtin.Button(
+                    isPanelVisible
+                      and builtin.Component(
+                        {
+                          meta = {id = "line-group-header-layout-wrapper"},
+                          layout = builtin.BoxLayout(
+                            {
+                              orientation = builtin.type.Orientation.Horizontal,
+                              children = {
+                                builtin.Button(
                                   {
                                     meta = {class = "primary", tooltip = "Hide line group manager"},
-                                    content = {text = ">", meta = {class = "font-scale-body"}},
-                                    onClick = function()
-                                      local isPanelHidden = showLineGroupPanel:old()
-                                      showLineGroupPanel:set(not isPanelHidden)
-                                    end,
+                                    content = builtin.TextView({text = ">", meta = {class = "font-scale-body"}}),
+                                    onClick = function() showLineGroupPanel:set(false) end,
                                   }
-                                ) or builtin.Button(
-                                {
-                                  meta = {
-                                    class = "primary",
-                                    tooltip = "Open line group manager",
-                                  },
-                                  content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
-                                  onClick = function()
-                                    local isPanelHidden = showLineGroupPanel:old()
-                                    showLineGroupPanel:set(not isPanelHidden)
-                                  end,
-                                }
-                              ),
-                              shouldShowPanel
-                                and builtin.TextView(
+                                ),
+                                builtin.TextView(
+                                  {text = "Line Group Manager", meta = {class = "font-scale-headline"}}
+                                ),
+                              },
+                            }
+                          ),
+                        }
+                      ) or builtin.Component(
+                        {
+                          meta = {id = "line-group-header-layout-wrapper"},
+                          layout = builtin.BoxLayout(
+                            {
+                              orientation = builtin.type.Orientation.Horizontal,
+                              children = {
+                                builtin.Button(
                                   {
-                                    text = "Line Group Manager",
-                                    meta = {
-                                      class = "font-scale-headline",
-                                    },
+                                    meta = {class = "primary", tooltip = "Open line group manager"},
+                                    content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+                                    onClick = function() showLineGroupPanel:set(true) end,
                                   }
-                                ) or nil,
-                            },
-                          }
-                        ),
-                      }
-                    ),
-                    shouldShowPanel
+                                ),
+                              },
+                            }
+                          ),
+                        }
+                      ),
+                    isPanelVisible
                       and LineGroupTable(
                         selectedGroupId,
                         params.toolParam.lineManagerStateRef,
                         params.toolParam.vehicleManagerStateRef,
                         params.toolParam.gameCtx
                       ) or nil,
-                    shouldShowPanel and LineGroupStatChart(selectedGroupId) or nil,
+                    isPanelVisible and LineGroupStatChart(selectedGroupId) or nil,
                   },
                 }
               ),
