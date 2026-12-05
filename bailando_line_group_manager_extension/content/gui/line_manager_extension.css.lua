@@ -78,5 +78,9 @@ function data()
         textAlignment = { 0.5, 0.5 },
     })
 
+    a("#menu.management !vehicle-action-list TextInputField!search", {
+        margin = { 12, 0, 4, 0 },
+    })
+
     return result
 end
