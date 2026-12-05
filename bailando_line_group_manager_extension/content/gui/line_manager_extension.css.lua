@@ -48,5 +48,37 @@ function data()
         gravity = { -1, 0 },
     })
 
+    
+    a("R::Component#line-group-header-layout-wrapper", {
+        padding = { 4, 0, 0, 0 },
+        -- innerSpacing = { 8, 0 },
+        size = { -1, 42 },
+        minSize = { -1, 42 },
+        maxSize = { -1, 42 }
+    })
+    
+    a("R::Component#line-group-header-layout-wrapper > BoxLayout", {
+        innerSpacing = { 8, 0 }
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary", {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+        padding = { 0, 0, 0, 0 },
+        margin = { 0, 0, 0, 0 },
+        gravity = { 0, 0.5 },
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary Button::Layout", {
+        gravity = { 0.5, 0.5 },
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary Button::Layout TextView", {
+        margin = { 0, 0, 0, 0 },
+        padding = { 0, 0, 0, 0 },
+        textAlignment = { 0.5, 0.5 },
+    })
+
     return result
 end

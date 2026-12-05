@@ -35,36 +35,43 @@ local ManagerContentReplacement = react.RegisterRecipe(
                   children = {
                     builtin.Component(
                       {
-                        -- meta = {
-                        --   styleSheet = styleutil.makeStyle(
-                        --     {
-                        --       size = {0, 42},
-                        --       minSize = {0, 42},
-                        --       maxSize = {-1, 42},
-                        --     }
-                        --   ),
-                        -- },
+                        meta = {id = "line-group-header-layout-wrapper"},
                         layout = builtin.BoxLayout(
                           {
                             orientation = builtin.type.Orientation.Horizontal,
                             children = {
-                              builtin.Button(
+                              shouldShowPanel
+                                and builtin.Button(
+                                  {
+                                    meta = {class = "primary", tooltip = "Hide line group manager"},
+                                    content = {text = ">", meta = {class = "font-scale-body"}},
+                                    onClick = function()
+                                      local isPanelHidden = showLineGroupPanel:old()
+                                      showLineGroupPanel:set(not isPanelHidden)
+                                    end,
+                                  }
+                                ) or builtin.Button(
                                 {
                                   meta = {
-                                    class = "primary, fixed-size-button, btn-new-line",
-                                    tooltip = "Hide line group manager",
+                                    class = "primary",
+                                    tooltip = "Open line group manager",
                                   },
-                                  content = shouldShowPanel
-                                    and builtin.TextView(
-                                      {text = ">", meta = {class = "font-scale-body"}}
-                                    ) or builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+                                  content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
                                   onClick = function()
                                     local isPanelHidden = showLineGroupPanel:old()
                                     showLineGroupPanel:set(not isPanelHidden)
                                   end,
                                 }
                               ),
-                              shouldShowPanel and builtin.TextView({text = "Line Group Manager"}) or nil,
+                              shouldShowPanel
+                                and builtin.TextView(
+                                  {
+                                    text = "Line Group Manager",
+                                    meta = {
+                                      class = "font-scale-headline",
+                                    },
+                                  }
+                                ) or nil,
                             },
                           }
                         ),
@@ -82,7 +89,7 @@ local ManagerContentReplacement = react.RegisterRecipe(
                 }
               ),
             }
-          ) or nil,
+          ),
           builtin.FloatingLayout(
             {
               children = {
