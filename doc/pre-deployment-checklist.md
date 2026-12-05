@@ -1,6 +1,6 @@
 # Pre-deployment checklist
 
-Run all checks in each save scenario before releasing the Line Group Manager Extension. Have at least three lines available so you can add two with the add-lines button and one with the line action button.
+Run all checks in each save scenario before releasing the Line Group Manager Extension. This is simple regression test to verify if mod is not in unusable state. The newly implemented features should be additionally tested based on their type.
 
 ## Existing save with the mod already enabled
 
