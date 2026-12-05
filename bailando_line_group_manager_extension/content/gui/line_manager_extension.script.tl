@@ -14,11 +14,15 @@ local AssignLineToGroupButton = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/assign_line_to_group_button.recipe.tl"
 ) as Recipe2<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>, ReactStateT<integer>>
 
+local lastPanelState = true
+
 local ManagerContentReplacement = react.RegisterRecipe(
   "LineGroupManagerContentReplacement",
   function(params: ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>): TreeNodeId
     local selectedGroupId = react.useState(-1) as ReactStateT<integer>
+    local showLineGroupPanel = react.useState(lastPanelState)
 
+    local isPanelVisible = showLineGroupPanel:old()
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -31,26 +35,55 @@ local ManagerContentReplacement = react.RegisterRecipe(
                   id = "line-group-tables-container",
                   orientation = builtin.type.Orientation.Vertical,
                   children = {
-                    builtin.Component(
-                      {
-                        meta = {
-                          styleSheet = styleutil.makeStyle(
+                    isPanelVisible
+                      and builtin.Component(
+                        {
+                          meta = {id = "line-group-header-layout-wrapper"},
+                          layout = builtin.BoxLayout(
                             {
-                              size = {0, 42},
-                              minSize = {0, 42},
-                              maxSize = {-1, 42},
+                              orientation = builtin.type.Orientation.Horizontal,
+                              children = {
+                                builtin.Button(
+                                  {
+                                    meta = {class = "primary", tooltip = "Hide line group manager"},
+                                    content = builtin.TextView({text = ">", meta = {class = "font-scale-body"}}),
+                                    onClick = function() showLineGroupPanel:set(false); lastPanelState = false end,
+                                  }
+                                ),
+                                builtin.TextView(
+                                  {text = "Line Group Manager", meta = {class = "font-scale-headline"}}
+                                ),
+                              },
                             }
                           ),
-                        },
+                        }
+                      ) or builtin.Component(
+                      {
+                        meta = {id = "line-group-header-layout-wrapper"},
+                        layout = builtin.BoxLayout(
+                          {
+                            orientation = builtin.type.Orientation.Horizontal,
+                            children = {
+                              builtin.Button(
+                                {
+                                  meta = {class = "primary", tooltip = "Open line group manager"},
+                                  content = builtin.TextView({text = "<", meta = {class = "font-scale-body"}}),
+                                  onClick = function() showLineGroupPanel:set(true); lastPanelState = true end,
+                                }
+                              ),
+                            },
+                          }
+                        ),
                       }
                     ),
-                    LineGroupTable(
-                      selectedGroupId,
-                      params.toolParam.lineManagerStateRef,
-                      params.toolParam.vehicleManagerStateRef,
-                      params.toolParam.gameCtx
-                    ),
-                    LineGroupStatChart(selectedGroupId),
+                    isPanelVisible
+                      and LineGroupTable(
+                        selectedGroupId,
+                        params.toolParam.lineManagerStateRef,
+                        params.toolParam.vehicleManagerStateRef,
+                        params.toolParam.gameCtx
+                      ) or nil,
+                    isPanelVisible and LineGroupStatChart(selectedGroupId) or nil,
                   },
                 }
               ),

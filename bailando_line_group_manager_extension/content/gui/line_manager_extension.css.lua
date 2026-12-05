@@ -26,7 +26,6 @@ function data()
     a("BoxLayout#line-group-tables-container", {
         gravity = { 0, 0 },
         innerSpacing = { 0, 6 },
-        margin = { 0, 6, 0, 0 },
     })
 
     local colors = api.gui.genericRep.get(
@@ -46,6 +45,41 @@ function data()
         margin = { 0, 2, 0, 2 },
         size = { -1, 1 },
         gravity = { -1, 0 },
+    })
+
+    
+    a("R::Component#line-group-header-layout-wrapper", {
+        padding = { 6, 0, 0, 0 },
+        size = { -1, 36 },
+        minSize = { -1, 36 },
+        maxSize = { -1, 36 },
+    })
+
+    a("R::Component#line-group-header-layout-wrapper > BoxLayout", {
+        innerSpacing = { 8, 0 }
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary", {
+        size = { 24, 24 },
+        minSize = { 24, 24 },
+        maxSize = { 24, 24 },
+        padding = { 0, 0, 0, 0 },
+        margin = { 0, 0, 0, 0 },
+        gravity = { 0, 0.5 },
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary Button::Layout", {
+        gravity = { 0.5, 0.5 },
+    })
+
+    a("R::Component#line-group-header-layout-wrapper Button!primary Button::Layout TextView", {
+        margin = { 0, 0, 0, 0 },
+        padding = { 0, 0, 0, 0 },
+        textAlignment = { 0.5, 0.5 },
+    })
+
+    a("#menu.management !vehicle-action-list TextInputField!search", {
+        margin = { 12, 0, 4, 0 },
     })
 
     return result
