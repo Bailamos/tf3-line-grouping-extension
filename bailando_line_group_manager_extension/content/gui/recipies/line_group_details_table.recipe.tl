@@ -63,7 +63,7 @@ local LineCargo = react.RegisterRecipe(
               }
             ) or builtin.ImageView(
             {
-              meta = {class = "text-icon-size-hack", tooltip = "Uknown or no cargo configured."},
+              meta = {class = "text-icon-size-hack", tooltip = "Unknown or no cargo configured."},
               path = "::/gui/game_bar/icons/help.tga",
               scaling = builtin.type.ImageViewScaling.AutoFit,
             }
