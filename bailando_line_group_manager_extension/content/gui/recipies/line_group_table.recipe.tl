@@ -13,12 +13,17 @@ local AddLineToGroupTableRecipe = ug_require(
 ) as IRecipe
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
-) as Recipe4<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>, ReactStateT<integer>>
+) as Recipe4<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>, LineGroupIconFilters>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 local financeUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/finance_util.tl") as FinanceUtil
 
+local record LineGroupIconFilters
+  cargoFilterState: ReactStateT<integer>
+  transportTypeFilterState: ReactStateT<integer>
+end
 local lastCargoFilterState = 0
+local lastTransportTypeFilterState = 0
 
 local LineGroupBalanceField = react.RegisterRecipe(
   "LineGroupBalanceField",
@@ -179,7 +184,7 @@ local record LineGroupCellParams
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
-  cargoFilterState: ReactStateT<integer>
+  iconFilters: LineGroupIconFilters
 end
 
 local DeleteLineGroupButton = react.RegisterRecipe(
@@ -451,7 +456,7 @@ local LineGroupCell = react.RegisterRecipe(
             ),
             isGroupExpanded:old()
               and LineGroupDetailsTable(
-                groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef, userParams.cargoFilterState
+                groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef, userParams.iconFilters
               ) or nil,
           }
         ),
@@ -469,6 +474,7 @@ local LineGroupsTable = react.RegisterRecipe(
     gameCtx: GameContext
   ): TreeNodeId
     local cargoFilterState = react.useState(lastCargoFilterState) as ReactStateT<integer>
+    local transportTypeFilterState = react.useState(lastTransportTypeFilterState) as ReactStateT<integer>
     local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
@@ -513,7 +519,10 @@ local LineGroupsTable = react.RegisterRecipe(
           selectedGroupIdState = selectedGroupIdState,
           lineManagerStateRef = lineManagerStateRef,
           vehicleManagerStateRef = vehicleManagerStateRef,
-          cargoFilterState = cargoFilterState,
+          iconFilters = {
+            cargoFilterState = cargoFilterState,
+            transportTypeFilterState = transportTypeFilterState,
+          },
         },
       }
     )
@@ -537,10 +546,7 @@ local LineGroupsTable = react.RegisterRecipe(
                           ),
                           builtin.ToggleButton(
                             {
-                              meta = {
-                                class = "line-group-cargo-toggle",
-                                tooltip = "Show cargo icons",
-                              },
+                              meta = {class = "line-group-cargo-toggle", tooltip = "Show cargo icons"},
                               content = builtin.ImageView(
                                 {
                                   path = "::/gui/line_vehicle_mgmt/icons/symbol_cargo.tga",
@@ -551,6 +557,22 @@ local LineGroupsTable = react.RegisterRecipe(
                               onValueChange = function(value: integer)
                                 cargoFilterState:set(value)
                                 lastCargoFilterState = value
+                              end,
+                            }
+                          ),
+                          builtin.ToggleButton(
+                            {
+                              meta = {class = "line-group-cargo-toggle", tooltip = "Show transport type icons"},
+                              content = builtin.ImageView(
+                                {
+                                  path = "::/gui/line_vehicle_mgmt/icons/vehicle_bus_18.tga",
+                                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                                }
+                              ),
+                              value = transportTypeFilterState:old(),
+                              onValueChange = function(value: integer)
+                                transportTypeFilterState:set(value)
+                                lastTransportTypeFilterState = value
                               end,
                             }
                           ),
