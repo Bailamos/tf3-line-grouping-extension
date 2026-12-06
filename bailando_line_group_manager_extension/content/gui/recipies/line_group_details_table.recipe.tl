@@ -1,5 +1,6 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
+local cargo_util = ug_require("::/gui/main/cargo_util.tl") as CargoUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
@@ -7,6 +8,42 @@ local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/u
   as LineGroupsUtil
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+
+local LineCargo = react.RegisterRecipe(
+  "LineCargo",
+  function(lineId: integer): TreeNodeId
+    local cargoTypesState = engine_react_util.useStepState(
+      function(): {CargoTypeId}
+        return cargo_util.getSortedProducedCargoTypes(
+          {lineEntity = lineId, showEmpty = true}, "CAPACITY", nil, nil, false
+        )
+      end
+    )
+
+    local cargoTypes = cargoTypesState:old()
+    local cargoTypeId = cargoTypes[1]
+    return builtin.FloatingLayout(
+      {
+        children = {
+          cargoTypeId ~= nil
+            and builtin.ImageView(
+              {
+                meta = {class = "text-icon-size-hack", tooltip = api.res.cargoTypeRep.get(cargoTypeId).name},
+                path = cargo_util.getCargoIconById(cargoTypeId),
+                scaling = builtin.type.ImageViewScaling.AutoFit,
+              }
+            ) or builtin.ImageView(
+            {
+              meta = {class = "text-icon-size-hack", tooltip = "Uknown or no cargo configured."},
+              path = "::/gui/game_bar/icons/help.tga",
+              scaling = builtin.type.ImageViewScaling.AutoFit,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
 
 local LineName = react.RegisterRecipe(
   "LineName",
@@ -208,6 +245,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
+          LineCargo(lineId),
           LineName(lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode),
           EditLineNameButton(editMode),
           LocateLineButton(lineId),
