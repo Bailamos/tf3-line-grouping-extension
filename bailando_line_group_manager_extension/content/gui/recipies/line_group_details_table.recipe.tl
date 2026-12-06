@@ -8,6 +8,12 @@ local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/u
   as LineGroupsUtil
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+-- The game implements filterLine, but its installed LineUtil declaration omits it.
+local record LineCarrierFilter
+  filterLine: function({Carrier}, Engine.Entity): boolean
+end
+
+local line_util = ug_require("::/gui/line_vehicle_mgmt/line_util.tl") as LineCarrierFilter
 
 local LineCargo = react.RegisterRecipe(
   "LineCargo",
@@ -71,6 +77,55 @@ local LineCargo = react.RegisterRecipe(
         },
       }
     )
+  end
+)
+
+local record TransportTypeIcon
+  carrier: Carrier
+  path: string
+  tooltip: string
+end
+
+local carrier = api.type["enum"].Carrier
+local transportTypeIcons: {TransportTypeIcon} = {
+  {carrier = carrier.ROAD, path = "::/gui/line_vehicle_mgmt/icons/vehicle_bus_18.tga", tooltip = "Road"},
+  {carrier = carrier.TRAM, path = "::/gui/line_vehicle_mgmt/icons/vehicle_tram_18.tga", tooltip = "Tram"},
+  {carrier = carrier.RAIL, path = "::/gui/line_vehicle_mgmt/icons/vehicle_train_18.tga", tooltip = "Train"},
+  {carrier = carrier.WATER, path = "::/gui/line_vehicle_mgmt/icons/vehicle_ship_18.tga", tooltip = "Ship"},
+  {carrier = carrier.AIR, path = "::/gui/line_vehicle_mgmt/icons/vehicle_airplane_18.tga", tooltip = "Aircraft"},
+}
+
+local LineTransportType = react.RegisterRecipe(
+  "LineTransportType",
+  function(lineId: integer): TreeNodeId
+    local transportTypesState = engine_react_util.useStepState(
+      function(): {TransportTypeIcon}
+        local transportTypes: {TransportTypeIcon} = {}
+        if not api.engine.getComponent(lineId, api.type.ComponentType.LINE) then
+          return transportTypes
+        end
+
+        for _, icon in ipairs(transportTypeIcons) do
+          if line_util.filterLine({icon.carrier}, lineId) then
+            table.insert(transportTypes, icon)
+          end
+        end
+        return transportTypes
+      end
+    )
+
+    local icons: {TreeNodeId} = {}
+    for _, icon in ipairs(transportTypesState:old()) do
+      icons[#icons + 1] = builtin.ImageView(
+        {
+          meta = {class = "text-icon-size-hack", tooltip = icon.tooltip},
+          path = icon.path,
+          scaling = builtin.type.ImageViewScaling.AutoFit,
+        }
+      )
+    end
+
+    return builtin.BoxLayout({orientation = builtin.type.Orientation.Horizontal, children = icons})
   end
 )
 
@@ -232,11 +287,16 @@ local LineSelectedMark = react.RegisterRecipe(
   end
 )
 
+local record LineGroupIconFilters
+  cargoFilterState: ReactStateT<integer>
+  transportTypeFilterState: ReactStateT<integer>
+end
+
 local record LineGroupDetailsCellParams
   groupId: integer
   lineManagerStateRef: ReactRefT<LineManagerState>
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
-  cargoFilterState: ReactStateT<integer>
+  iconFilters: LineGroupIconFilters
 end
 
 local LineGroupDetailsCell = react.RegisterRecipe(
@@ -262,7 +322,9 @@ local LineGroupDetailsCell = react.RegisterRecipe(
       end
     )
 
-    local cargoFilterStateMirror = react.useMirrorState(params.userParam.cargoFilterState)
+    local iconFilters = params.userParam.iconFilters
+    local cargoFilterStateMirror = react.useMirrorState(iconFilters.cargoFilterState)
+    local transportTypeFilterStateMirror = react.useMirrorState(iconFilters.transportTypeFilterState)
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -276,6 +338,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
+          transportTypeFilterStateMirror:old() == 1 and LineTransportType(lineId) or nil,
           cargoFilterStateMirror:old() == 1 and LineCargo(lineId) or nil,
           LineName(lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode),
           EditLineNameButton(editMode),
@@ -299,7 +362,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
     groupId: integer,
     lineManagerStateRef: ReactRefT<LineManagerState>,
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
-    cargoFilterState: ReactStateT<integer>
+    iconFilters: LineGroupIconFilters
   ): TreeNodeId
     local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
       function(): {Engine.Entity}
@@ -350,7 +413,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
                 groupId = groupId,
                 lineManagerStateRef = lineManagerStateRef,
                 vehicleManagerStateRef = vehicleManagerStateRef,
-                cargoFilterState = cargoFilterState,
+                iconFilters = iconFilters,
               },
             }
           ),
