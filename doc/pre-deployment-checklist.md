@@ -31,11 +31,11 @@ Enable the mod for a save that was created and played without it, then load the 
 - [x] Add line to the group using the add-lines button and verify they appear in the group.
 - [x] Remove the group and verify it disappears from the Line Manager.
 - [x] Add line to the group using that line's action button and verify it appears in the group.
-- [ ] Remove any remaining groups and verify the prompt to create a group appears once the last group is gone.
-- [ ] Create a group again and verify it appears in the Line Manager and the prompt disappears.
+- [x] Remove any remaining groups and verify the prompt to create a group appears once the last group is gone.
+- [x] Create a group again and verify it appears in the Line Manager and the prompt disappears.
 
 ## Update docs
 
-- [ ] Update screenshots in `bailando_line_group_manager_extension/_metadata`
-- [ ] Update description.html in `bailando_line_group_manager_extension/_metadata`
-- [ ] Update revision in `bailando_line_group_manager_extension/mod.json`
+- [x] Update screenshots in `bailando_line_group_manager_extension/_metadata`
+- [x] Update description.html in `bailando_line_group_manager_extension/_metadata`
+- [x] Update revision in `bailando_line_group_manager_extension/mod.json`
