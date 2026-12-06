@@ -465,6 +465,7 @@ local LineGroupsTable = react.RegisterRecipe(
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
     gameCtx: GameContext
   ): TreeNodeId
+    local showCargoFilterState = react.useState(0) as ReactStateT<integer>
     local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
@@ -529,6 +530,22 @@ local LineGroupsTable = react.RegisterRecipe(
                         children = {
                           statistics_react_util.createSearchField(
                             searchText, function(text: string) searchState:set(text) end, nil
+                          ),
+                          builtin.ToggleButton(
+                            {
+                              meta = {
+                                class = "line-group-cargo-toggle",
+                                tooltip = "Show cargo icons",
+                              },
+                              content = builtin.ImageView(
+                                {
+                                  path = "::/gui/line_vehicle_mgmt/icons/symbol_cargo.tga",
+                                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                                }
+                              ),
+                              value = showCargoFilterState:old(),
+                              onValueChange = function(value: integer) showCargoFilterState:set(value) end,
+                            }
                           ),
                         },
                       }
