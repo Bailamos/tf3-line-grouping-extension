@@ -236,6 +236,7 @@ local record LineGroupDetailsCellParams
   groupId: integer
   lineManagerStateRef: ReactRefT<LineManagerState>
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  cargoFilterState: ReactStateT<integer>
 end
 
 local LineGroupDetailsCell = react.RegisterRecipe(
@@ -261,6 +262,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
       end
     )
 
+    local cargoFilterStateMirror = react.useMirrorState(params.userParam.cargoFilterState)
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -274,7 +276,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
-          LineCargo(lineId),
+          cargoFilterStateMirror:old() == 1 and LineCargo(lineId) or nil,
           LineName(lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode),
           EditLineNameButton(editMode),
           LocateLineButton(lineId),
@@ -296,7 +298,8 @@ local LineGroupDetailsTable = react.RegisterRecipe(
   function(
     groupId: integer,
     lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
+    cargoFilterState: ReactStateT<integer>
   ): TreeNodeId
     local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
       function(): {Engine.Entity}
@@ -347,6 +350,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
                 groupId = groupId,
                 lineManagerStateRef = lineManagerStateRef,
                 vehicleManagerStateRef = vehicleManagerStateRef,
+                cargoFilterState = cargoFilterState,
               },
             }
           ),
