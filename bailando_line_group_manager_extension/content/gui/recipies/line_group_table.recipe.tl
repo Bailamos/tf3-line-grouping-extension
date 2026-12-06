@@ -13,10 +13,12 @@ local AddLineToGroupTableRecipe = ug_require(
 ) as IRecipe
 local LineGroupDetailsTable = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/line_group_details_table.recipe.tl"
-) as Recipe3<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>>
+) as Recipe4<integer, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>, ReactStateT<integer>>
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
 local financeUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/finance_util.tl") as FinanceUtil
+
+local lastCargoFilterState = 0
 
 local LineGroupBalanceField = react.RegisterRecipe(
   "LineGroupBalanceField",
@@ -177,6 +179,7 @@ local record LineGroupCellParams
   selectedGroupIdState: ReactStateT<integer>
   lineManagerStateRef: ReactRefT<LineManagerState>
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  cargoFilterState: ReactStateT<integer>
 end
 
 local DeleteLineGroupButton = react.RegisterRecipe(
@@ -448,7 +451,7 @@ local LineGroupCell = react.RegisterRecipe(
             ),
             isGroupExpanded:old()
               and LineGroupDetailsTable(
-                groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef
+                groupId, userParams.lineManagerStateRef, userParams.vehicleManagerStateRef, userParams.cargoFilterState
               ) or nil,
           }
         ),
@@ -465,6 +468,7 @@ local LineGroupsTable = react.RegisterRecipe(
     vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
     gameCtx: GameContext
   ): TreeNodeId
+    local cargoFilterState = react.useState(lastCargoFilterState) as ReactStateT<integer>
     local searchState = react.useState("") as ReactStateT<string>
     local lineGroupTableState: ReactStateT<{integer}> = engine_react_util.useStepState(
       function(): {integer}
@@ -509,6 +513,7 @@ local LineGroupsTable = react.RegisterRecipe(
           selectedGroupIdState = selectedGroupIdState,
           lineManagerStateRef = lineManagerStateRef,
           vehicleManagerStateRef = vehicleManagerStateRef,
+          cargoFilterState = cargoFilterState,
         },
       }
     )
@@ -529,6 +534,25 @@ local LineGroupsTable = react.RegisterRecipe(
                         children = {
                           statistics_react_util.createSearchField(
                             searchText, function(text: string) searchState:set(text) end, nil
+                          ),
+                          builtin.ToggleButton(
+                            {
+                              meta = {
+                                class = "line-group-cargo-toggle",
+                                tooltip = "Show cargo icons",
+                              },
+                              content = builtin.ImageView(
+                                {
+                                  path = "::/gui/line_vehicle_mgmt/icons/symbol_cargo.tga",
+                                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                                }
+                              ),
+                              value = cargoFilterState:old(),
+                              onValueChange = function(value: integer)
+                                cargoFilterState:set(value)
+                                lastCargoFilterState = value
+                              end,
+                            }
                           ),
                         },
                       }

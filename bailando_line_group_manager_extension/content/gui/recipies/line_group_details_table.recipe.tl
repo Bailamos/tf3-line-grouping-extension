@@ -1,5 +1,6 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
+local cargo_util = ug_require("::/gui/main/cargo_util.tl") as CargoUtil
 local engine_react_util = ug_require("::/gui/main/engine_react_util.tl") as EngineReactUtil
 local gui_react_util = ug_require("::/gui/main/gui_react_util.tl") as GuiReactUtil
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
@@ -7,6 +8,71 @@ local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/u
   as LineGroupsUtil
 local lineSelectionUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_selection.util.tl")
   as LineSelectionUtil
+
+local LineCargo = react.RegisterRecipe(
+  "LineCargo",
+  function(lineId: integer): TreeNodeId
+    local cargoTypesState = engine_react_util.useStepState(
+      function(): {CargoTypeId}
+        local cargoTypes = cargo_util.getSortedProducedCargoTypes(
+          {lineEntity = lineId, showEmpty = true}, "CAPACITY", nil, nil, false
+        )
+        if #cargoTypes > 0 then
+          return cargoTypes
+        end
+
+        local line = api.engine.getComponent(lineId, api.type.ComponentType.LINE) as Engine.Component.Line
+        if not line then
+          return cargoTypes
+        end
+
+        -- If the capacity lookup returns no cargo types, use the type enabled for loading at the most stops.
+        local stopCounts: {CargoTypeId: integer} = {}
+        local mostCommonCargo: CargoTypeId
+        local highestStopCount = 0
+        for _, stop in ipairs(line.stops) do
+          for cargoIndex, loadEnabled in ipairs(stop.stopConfig.load) do
+            if loadEnabled then
+              local cargoTypeId: CargoTypeId = cargoIndex - 1
+              local count = (stopCounts[cargoTypeId] or 0) + 1
+              stopCounts[cargoTypeId] = count
+              if count > highestStopCount or (count == highestStopCount and cargoTypeId < mostCommonCargo) then
+                mostCommonCargo = cargoTypeId
+                highestStopCount = count
+              end
+            end
+          end
+        end
+
+        cargoTypes[1] = mostCommonCargo
+        return cargoTypes
+      end
+    )
+
+    local cargoTypes = cargoTypesState:old()
+    local cargoTypeId = cargoTypes[1]
+    return builtin.FloatingLayout(
+      {
+        children = {
+          cargoTypeId ~= nil
+            and builtin.ImageView(
+              {
+                meta = {class = "text-icon-size-hack", tooltip = api.res.cargoTypeRep.get(cargoTypeId).name},
+                path = cargo_util.getCargoIconById(cargoTypeId),
+                scaling = builtin.type.ImageViewScaling.AutoFit,
+              }
+            ) or builtin.ImageView(
+            {
+              meta = {class = "text-icon-size-hack", tooltip = "Unknown or no cargo configured."},
+              path = "::/gui/game_bar/icons/help.tga",
+              scaling = builtin.type.ImageViewScaling.AutoFit,
+            }
+          ),
+        },
+      }
+    )
+  end
+)
 
 local LineName = react.RegisterRecipe(
   "LineName",
@@ -170,6 +236,7 @@ local record LineGroupDetailsCellParams
   groupId: integer
   lineManagerStateRef: ReactRefT<LineManagerState>
   vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+  cargoFilterState: ReactStateT<integer>
 end
 
 local LineGroupDetailsCell = react.RegisterRecipe(
@@ -195,6 +262,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
       end
     )
 
+    local cargoFilterStateMirror = react.useMirrorState(params.userParam.cargoFilterState)
     return builtin.BoxLayout(
       {
         orientation = builtin.type.Orientation.Horizontal,
@@ -208,6 +276,7 @@ local LineGroupDetailsCell = react.RegisterRecipe(
               onClick = nil,
             }
           ),
+          cargoFilterStateMirror:old() == 1 and LineCargo(lineId) or nil,
           LineName(lineId, params.userParam.lineManagerStateRef, params.userParam.vehicleManagerStateRef, editMode),
           EditLineNameButton(editMode),
           LocateLineButton(lineId),
@@ -229,7 +298,8 @@ local LineGroupDetailsTable = react.RegisterRecipe(
   function(
     groupId: integer,
     lineManagerStateRef: ReactRefT<LineManagerState>,
-    vehicleManagerStateRef: ReactRefT<VehicleManagerState>
+    vehicleManagerStateRef: ReactRefT<VehicleManagerState>,
+    cargoFilterState: ReactStateT<integer>
   ): TreeNodeId
     local lineGroupDetailsState: ReactStateT<{Engine.Entity}> = engine_react_util.useStepState(
       function(): {Engine.Entity}
@@ -280,6 +350,7 @@ local LineGroupDetailsTable = react.RegisterRecipe(
                 groupId = groupId,
                 lineManagerStateRef = lineManagerStateRef,
                 vehicleManagerStateRef = vehicleManagerStateRef,
+                cargoFilterState = cargoFilterState,
               },
             }
           ),

@@ -191,6 +191,23 @@ function data()
         gravity = { -1, 0.5 },
     })
 
+    a("R::LineGroupsTable ToggleButton!line-group-cargo-toggle", {
+        margin = { 1, 1, 1, 1 },
+        padding = { 6, 6, 6, 6 },
+    })
+
+    a("R::LineGroupsTable ToggleButton!line-group-cargo-toggle!unchecked", {
+        backgroundColor1 = colors.Invisible,
+    })
+
+    a("R::LineGroupsTable ToggleButton!line-group-cargo-toggle:hover", {
+        borderColor = color_util.getHoverFromRaw(colors.AccentMedium),
+    })
+
+    a("R::LineGroupsTable ToggleButton!line-group-cargo-toggle ImageView", {
+        size = { 18, 18 },
+    })
+
     a("R::LineGroupsTable TextView!line-group-empty-message", {
         textAlignment = { 0.5, 0.5 },
         textAutoWrap = true,
