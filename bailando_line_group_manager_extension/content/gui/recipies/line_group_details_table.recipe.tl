@@ -14,9 +14,38 @@ local LineCargo = react.RegisterRecipe(
   function(lineId: integer): TreeNodeId
     local cargoTypesState = engine_react_util.useStepState(
       function(): {CargoTypeId}
-        return cargo_util.getSortedProducedCargoTypes(
+        local cargoTypes = cargo_util.getSortedProducedCargoTypes(
           {lineEntity = lineId, showEmpty = true}, "CAPACITY", nil, nil, false
         )
+        if #cargoTypes > 0 then
+          return cargoTypes
+        end
+
+        local line = api.engine.getComponent(lineId, api.type.ComponentType.LINE) as Engine.Component.Line
+        if not line then
+          return cargoTypes
+        end
+
+        -- If the capacity lookup returns no cargo types, use the type enabled for loading at the most stops.
+        local stopCounts: {CargoTypeId: integer} = {}
+        local mostCommonCargo: CargoTypeId
+        local highestStopCount = 0
+        for _, stop in ipairs(line.stops) do
+          for cargoIndex, loadEnabled in ipairs(stop.stopConfig.load) do
+            if loadEnabled then
+              local cargoTypeId: CargoTypeId = cargoIndex - 1
+              local count = (stopCounts[cargoTypeId] or 0) + 1
+              stopCounts[cargoTypeId] = count
+              if count > highestStopCount or (count == highestStopCount and cargoTypeId < mostCommonCargo) then
+                mostCommonCargo = cargoTypeId
+                highestStopCount = count
+              end
+            end
+          end
+        end
+
+        cargoTypes[1] = mostCommonCargo
+        return cargoTypes
       end
     )
 
