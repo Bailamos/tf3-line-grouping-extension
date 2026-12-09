@@ -9,7 +9,7 @@ function data()
 
     a("R::LineAndDepotListEntry Button!row Button!line-group-assign-row-action", {
         visibility = "hidden",
-        size = { 24, 24 },
+        size = { 20, 20 },
         padding = { 0, 0, 0, 0 },
     })
 
@@ -18,7 +18,9 @@ function data()
     })
 
     a("R::LineAndDepotListEntry Button!row Button!line-group-assign-row-action ImageView", {
-        size = { 24, 24 },
+        size = { 26, 26 },
+        minSize = { 26, 26 },
+        margin = { -3, -3, -3, -3 },
         gravity = { 0.5, 0.5 },
         color = colors.NeutralLightest,
     })
