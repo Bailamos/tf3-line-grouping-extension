@@ -3,6 +3,28 @@ local ssu = require "::/gui/main/stylesheetutil.lua"
 function data()
     local result = {}
     local a = ssu.makeAdder(result)
+    local colors = api.gui.genericRep.get(
+        api.gui.genericRep.find("::/gui/main/default_colors.gres")
+    ).data
+
+    a("R::LineAndDepotListEntry Button!row Button!line-group-assign-row-action", {
+        visibility = "hidden",
+        size = { 20, 20 },
+        padding = { 0, 0, 0, 0 },
+    })
+
+    a("R::LineAndDepotListEntry Button!row:hover Button!line-group-assign-row-action", {
+        visibility = "visible",
+    })
+
+    a("R::LineAndDepotListEntry Button!row Button!line-group-assign-row-action ImageView", {
+        size = { 26, 26 },
+        minSize = { 26, 26 },
+        margin = { -3, -3, -3, -3 },
+        gravity = { 0.5, 0.5 },
+        color = colors.NeutralLightest,
+    })
+
     a([[R::AssignLineToGroupButton Button,
         R::CreateLineGroupButton Button]], {
         size = { 35, 35 },
@@ -27,10 +49,6 @@ function data()
         gravity = { 0, 0 },
         innerSpacing = { 0, 6 },
     })
-
-    local colors = api.gui.genericRep.get(
-        api.gui.genericRep.find("::/gui/main/default_colors.gres")
-    ).data
 
     a([[R::LineGroupStatChart R::Component!actions-top,
         R::LineGroupsTable R::Component!actions-top]], {
