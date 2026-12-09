@@ -1,5 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
+local statistics_react_util = ug_require("::/gui/statistics/statistics_react_util.tl") as StatisticsReactUtil
+local lang_util = ug_require("::/scripts/lang_util.tl") as LangUtil
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local lineGroupsUtil = ug_require("bailando_line_group_manager_extension::/gui/utils/line_groups.util.tl")
   as LineGroupsUtil
@@ -63,8 +65,12 @@ local AddLineToGroupTableRecipe = react.RegisterRecipe(
   function(params: AddLineToGroupTableParams): TreeNodeId
     local groupId = params.groupId
     local allPlayerLines = api.engine.system.lineSystem.getLinesForPlayer(api.engine.util.getPlayer())
+    local searchTextState = react.useState("") as ReactStateT<string>
+    local searchText = searchTextState:old()
 
     local filterLinesAvailableForGroup = function(key: integer): boolean
+      local lineName = api.engine.util.getEntityName(key)
+
       if groupId == -1 or groupId == nil then
         return false
       end
@@ -77,7 +83,7 @@ local AddLineToGroupTableRecipe = react.RegisterRecipe(
       end
 
       for _, lineId in ipairs(allPlayerLines) do
-        if lineId == key then
+        if lineId == key and lang_util.stringContains(lineName, searchText) then
           return true
         end
       end
@@ -90,6 +96,9 @@ local AddLineToGroupTableRecipe = react.RegisterRecipe(
         meta = {class = "add-line-to-group-table"},
         orientation = builtin.type.Orientation.Vertical,
         children = {
+          statistics_react_util.createSearchField(
+            searchText, function(text: string) searchTextState:set(text) end, nil
+          ),
           builtin.DataTable(
             {
               columns = {
