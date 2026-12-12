@@ -78,9 +78,26 @@ local function getLineGroupSize(searchedId: integer): integer
   return #searchedGroups.lines
 end
 
+local function getGroupsForLine(lineId: integer): {integer: boolean}
+  local lineGroups = getAllLineGroups()
+  local groups: {integer: boolean} = {}
+
+  for groupId, group in pairs(lineGroups) do
+    for _, id in ipairs(group.lines) do
+      if id == lineId then
+        groups[groupId] = true
+        break
+      end
+    end
+  end
+
+  return groups
+end
+
 return {
   getAllLineGroupsIds = getAllLineGroupsIds,
   getLineGroupDisplayName = getLineGroupDisplayName,
   getLineIdsForGroup = getLineIdsForGroup,
   getLineGroupSize = getLineGroupSize,
+  getGroupsForLine = getGroupsForLine,
 }
