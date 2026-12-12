@@ -1,7 +1,7 @@
 local react = ug_require("::/gui/main/react.lua") as React
 local builtin = ug_require("::/gui/main/builtin.lua") as Builtin
 local manager_window = ug_require("::/gui/line_vehicle_mgmt/manager_window.tl") as ManagerWindow
-local styleutil = ug_require("::/gui/main/styleutil.tl") as StyleUtil
+local line_react_util = ug_require("::/gui/line_vehicle_mgmt/line_react_util.tl") as LineReactUtil
 local LineGroupTable = ug_require("bailando_line_group_manager_extension::/gui/recipies/line_group_table.recipe.tl")
   as Recipe4<ReactStateT<integer>, ReactRefT<LineManagerState>, ReactRefT<VehicleManagerState>, GameContext>
 local LineGroupStatChart = ug_require(
@@ -13,6 +13,9 @@ local CreateLineGroupButton = ug_require(
 local AssignLineToGroupButton = ug_require(
   "bailando_line_group_manager_extension::/gui/recipies/assign_line_to_group_button.recipe.tl"
 ) as Recipe2<ToolReactUtil.ToolWindowParamPayload<ManagerWindow.ManagerToolParam>, ReactStateT<integer>>
+local openAddLineToGroupWindow = ug_require(
+  "bailando_line_group_manager_extension::/gui/recipies/line_manager_add_line_to_group.recipe.tl"
+) as function(integer): function()
 
 local lastPanelState = true
 
@@ -122,8 +125,46 @@ local ManagerContentReplacement = react.RegisterRecipe(
   end
 )
 
+local ManagerNotificationWidgetReplacement = react.RegisterRecipe(
+  "LineGroupManagerNotificationWidgetReplacement",
+  function(params: LineReactUtil.ManagerNotificationWidgetParams): TreeNodeId
+    local original = react.CallOriginalRecipe(line_react_util.ManagerNotificationWidget, params)
+    local entity = params.entity
+    if not api.engine.getComponent(entity, api.type.ComponentType.LINE) then
+      return builtin.BoxLayout(
+        {
+          orientation = builtin.type.Orientation.Horizontal,
+          children = {original},
+        }
+      )
+    end
+
+    return builtin.BoxLayout(
+      {
+        orientation = builtin.type.Orientation.Horizontal,
+        children = {
+          original,
+          builtin.Button(
+            {
+              meta = {class = "statistics-button, line-group-assign-row-action", tooltip = "Assign line to group"},
+              content = builtin.ImageView(
+                {
+                  path = "bailando_line_group_manager_extension::/gui/icons/line_group_assign@2x.tga",
+                  scaling = builtin.type.ImageViewScaling.AutoFit,
+                }
+              ),
+              onClick = openAddLineToGroupWindow(entity),
+            }
+          ),
+        },
+      }
+    )
+  end
+)
+
 local function extendOriginalLineManagerWindow(replacementApi: ReactReplacementApi)
   replacementApi.ReplaceRecipe(manager_window.ManagerWindowContent, ManagerContentReplacement)
+  replacementApi.ReplaceRecipe(line_react_util.ManagerNotificationWidget, ManagerNotificationWidgetReplacement)
 end
 
 return {

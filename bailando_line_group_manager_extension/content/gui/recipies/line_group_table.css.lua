@@ -102,15 +102,17 @@ function data()
         maxSize = { 16, 16 },
     })
 
-    a([[R::AddLineToGroupButton ImageView]], {
-        size = { 24, 24 },
-        minSize = { 24, 24 },
-        maxSize = { 24, 24 },
-    })
-
     local colors = api.gui.genericRep.get(
         api.gui.genericRep.find("::/gui/main/default_colors.gres")
     ).data
+
+    a("R::AddLineToGroupButton ImageView", {
+        size = { 26, 26 },
+        minSize = { 26, 26 },
+        margin = { -3, -3, -3, -3 },
+        gravity = { 0.5, 0.5 },
+        color = colors.NeutralLightest,
+    })
 
     a("R::LineGroupCell R::LineGroupBalanceField TextView!balance-positive", {
         color = colors.Ok,
